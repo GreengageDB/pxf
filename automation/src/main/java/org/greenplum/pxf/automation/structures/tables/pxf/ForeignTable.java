@@ -4,6 +4,8 @@ import org.apache.commons.lang.StringUtils;
 
 import java.util.StringJoiner;
 
+import static org.greenplum.pxf.automation.utils.system.SslUtils.USE_SSL;
+
 public class ForeignTable extends WritableExternalTable {
 
     public ForeignTable(String name, String[] fields, String path, String format) {
@@ -36,7 +38,7 @@ public class ForeignTable extends WritableExternalTable {
     }
 
     protected String createServer() {
-        String[] serverParameters = StringUtils.defaultIfBlank(getServer(), "default").split("=");
+        String[] serverParameters = StringUtils.defaultIfBlank(getServer(), USE_SSL ? "default_ssl" : "default").split("=");
         // getServer() might return a string "server=<..>", strip the prefix
         int index = serverParameters.length > 1 ? 1 : 0;
         // foreign server names will have underscores instead of dashes
