@@ -76,9 +76,8 @@ public class Gpdb extends DbSystemObject {
 		if (FDWUtils.useFDW) {
 			createTestFDW(true);
 			createSystemFDW(true);
+            createSslFDW(true);
 			createForeignServers(true);
-			createJdbcFDWVault(true);
-			createJdbcVaultForeignServer(true);
 		}
 		ReportUtils.stopLevel(report);
 	}
@@ -261,6 +260,26 @@ public class Gpdb extends DbSystemObject {
 				ignoreFail, false);
 	}
 
+    private void createSslFDW(boolean ignoreFail) throws Exception {
+        List<String> wrappers = Lists.newArrayList(
+                "hdfs_pxf_fdw_ssl",
+                "hive_pxf_fdw_ssl",
+                "hbase_pxf_fdw_ssl",
+                "jdbc_pxf_fdw_ssl");
+        for (String wrapper : wrappers) {
+            String protocol = wrapper.substring(0, wrapper.indexOf("_"));
+            runQuery(String.format("DROP FOREIGN DATA WRAPPER IF EXISTS %s CASCADE", wrapper), ignoreFail, false);
+            runQuery(String.format("CREATE FOREIGN DATA WRAPPER %s HANDLER pxf_fdw_handler " +
+                            "VALIDATOR pxf_fdw_validator OPTIONS (protocol '%s', mpp_execute 'all segments'," +
+                            "pxf_protocol 'https', " +
+                            "pxf_ssl_cacert '/opt/ssl/certs/ca-cert', " +
+                            "pxf_ssl_cert '/opt/ssl/certs/pxf-client.pem', " +
+                            "pxf_ssl_cert_type 'PEM', " +
+                            "pxf_ssl_key '/opt/ssl/certs/pxf-client.key')", wrapper, protocol),
+                    ignoreFail, false);
+        }
+    }
+
 	private void createSystemFDW(boolean ignoreFail) throws Exception {
 		runQuery("DROP FOREIGN DATA WRAPPER IF EXISTS system_pxf_fdw CASCADE", ignoreFail, false);
 		runQuery("CREATE FOREIGN DATA WRAPPER system_pxf_fdw HANDLER pxf_fdw_handler " +
@@ -271,10 +290,14 @@ public class Gpdb extends DbSystemObject {
 	private void createForeignServers(boolean ignoreFail) throws Exception {
         List<String> servers = Lists.newArrayList(
                 "default_hdfs",
+                "default_ssl_hdfs",
                 "default_hive",
+                "default_ssl_hive",
                 "db-hive_jdbc", // Needed for JdbcHiveTest
                 "default_hbase",
+                "default_ssl_hbase",
                 "default_jdbc", // Needed for JdbcHiveTest and other JdbcTest which refers to the default server.
+                "default_ssl_jdbc",
                 "database_jdbc",
                 "db-session-params_jdbc",
                 "default_file",
@@ -302,27 +325,17 @@ public class Gpdb extends DbSystemObject {
 				continue;
 			}
 
-			String pxfServerName = server.substring(0,server.lastIndexOf("_")); // strip protocol at the end
-			String fdwName = server.substring(server.lastIndexOf("_") + 1) + "_pxf_fdw"; // strip protocol at the end
+            String sslSuffix = "_ssl";
+			String pxfServerName = server.substring(0, server.lastIndexOf("_")).replace(sslSuffix, ""); // strip protocol at the end
+			String fdwName = server.substring(server.lastIndexOf("_") + 1)
+                    + "_pxf_fdw"
+                    + (server.contains(sslSuffix) ? sslSuffix : "");
 			runQuery(String.format("CREATE SERVER %s %s FOREIGN DATA WRAPPER %s OPTIONS(config '%s')",
 					option, foreignServerName, fdwName, pxfServerName), ignoreFail, false);
 			runQuery(String.format("CREATE USER MAPPING %s FOR CURRENT_USER SERVER %s", option, foreignServerName),
 					ignoreFail, false);
 		}
 	}
-
-    private void createJdbcVaultForeignServer(boolean ignoreFail) throws Exception {
-        String server = "default_pxf_server_ssl_jdbc";
-        if (!(version < 7 && serverExists(server))) {
-            String pxfServerName = server.substring(0, server.indexOf("_")); // strip protocol at the end
-            String fdwName = server.substring(server.lastIndexOf("_") + 1) + "_pxf_fdw_ssl"; // strip protocol at the end
-            String option = (version < 7) ? "" : IF_NOT_EXISTS_OPTION;
-            runQuery(String.format("CREATE SERVER %s %s FOREIGN DATA WRAPPER %s OPTIONS(config '%s')",
-                    option, server, fdwName, pxfServerName), ignoreFail, false);
-            runQuery(String.format("CREATE USER MAPPING %s FOR CURRENT_USER SERVER %s", option, server),
-                    ignoreFail, false);
-        }
-    }
 
 	@Override
 	public void dropDataBase(String dbName, boolean cascade, boolean ignoreFail) throws Exception {

@@ -23,7 +23,11 @@ ifneq "$(USE_FDW)" "true"
 	USE_FDW = false
 endif
 
-MAVEN_TEST_OPTS+= -Djava.awt.headless=true -DuseFDW=$(USE_FDW)
+ifneq "$(USE_SSL)" "true"
+	USE_SSL = false
+endif
+
+MAVEN_TEST_OPTS+= -Djava.awt.headless=true -DuseFDW=$(USE_FDW) -DuseSsl=$(USE_SSL)
 
 ifneq "$(OFFLINE)" "true"
 	MAVEN_TEST_OPTS+= -U

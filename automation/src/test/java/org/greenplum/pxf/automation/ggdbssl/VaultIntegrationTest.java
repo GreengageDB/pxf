@@ -55,6 +55,11 @@ public class VaultIntegrationTest extends BaseFeature {
         pxfNodes.add(((MultiNodeCluster) cluster).getNode(CoordinatorNode.class, PhdCluster.EnumClusterServices.pxf).get(0));
     }
 
+    @Override
+    protected void afterClass() throws Exception {
+        cluster.runCommandOnNodes(pxfNodes, String.format("export PXF_SSL_ENABLED=%s;export PXF_PROTOCOL=%s;%s", "true", "https", restartCommand));
+    }
+
     @Test(groups = {"ggdbssl"})
     public void testVaultPxfSslEnabledFalse() throws Exception {
         cluster.runCommandOnNodes(pxfNodes, String.format("export PXF_SSL_ENABLED=%s;export PXF_PROTOCOL=%s;%s", "false", "http", restartCommand));
@@ -66,8 +71,9 @@ public class VaultIntegrationTest extends BaseFeature {
                 PXF_TABLE_NAME,
                 TABLE_FIELDS,
                 SOURCE_TABLE_NAME,
-                "server=default"
+                ""
         );
+        pxfForeignTable.setServer("default");
         pxfForeignTable.setUserParameters(new String[]{"date_wide_range=true"});
         gpdb.createTableAndVerify(pxfForeignTable);
         int sourceTableRowsCount = gpdb.getIntValueFromQuery(SQL_COUNT_QUERY.replace("${table}", SOURCE_TABLE_NAME));
@@ -89,7 +95,7 @@ public class VaultIntegrationTest extends BaseFeature {
                 SOURCE_TABLE_NAME,
                 ""
         );
-        pxfForeignTable.setServer("default_pxf_server_ssl");
+        pxfForeignTable.setServer("default_ssl");
         pxfForeignTable.setUserParameters(new String[]{"date_wide_range=true"});
         gpdb.createTableAndVerify(pxfForeignTable);
         int sourceTableRowsCount = gpdb.getIntValueFromQuery(SQL_COUNT_QUERY.replace("${table}", SOURCE_TABLE_NAME));
@@ -109,8 +115,9 @@ public class VaultIntegrationTest extends BaseFeature {
                 PXF_TABLE_NAME,
                 TABLE_FIELDS,
                 SOURCE_TABLE_NAME,
-                "server=default"
+                ""
         );
+        pxfForeignTable.setServer("default");
         pxfForeignTable.setUserParameters(new String[]{"date_wide_range=true"});
         gpdb.createTableAndVerify(pxfForeignTable);
         assertThrows("This combination of host and port requires TLS",
@@ -130,7 +137,7 @@ public class VaultIntegrationTest extends BaseFeature {
                 SOURCE_TABLE_NAME,
                 ""
         );
-        pxfForeignTable.setServer("default_pxf_server_ssl");
+        pxfForeignTable.setServer("default_ssl");
         pxfForeignTable.setUserParameters(new String[]{"date_wide_range=true"});
         gpdb.createTableAndVerify(pxfForeignTable);
         assertThrows("SSL routines::wrong version number", PSQLException.class, () -> gpdb.runQuery("SELECT * FROM " + PXF_TABLE_NAME));

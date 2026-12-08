@@ -36,6 +36,8 @@ env:
       { "test": "smoke",   "fdw": "true" },
       { "test": "gpdb",    "fdw": "true" },
       { "test": "jdbc",    "fdw": "true" },
+      { "test": "smoke", "ssl": "true" },
+      { "test": "smoke", "fdw": "true", "ssl": "true" },
       { "test": "ggdbssl", "fdw": "true", "ssl": "true" }
     ]
 
