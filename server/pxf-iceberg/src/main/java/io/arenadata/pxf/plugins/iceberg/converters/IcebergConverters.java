@@ -3,6 +3,7 @@ package io.arenadata.pxf.plugins.iceberg.converters;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.iceberg.types.Type;
 import org.apache.iceberg.types.Types;
+import org.apache.iceberg.util.DateTimeUtil;
 import org.greenplum.pxf.api.GreenplumDateTime;
 import org.greenplum.pxf.api.io.DataType;
 
@@ -37,20 +38,19 @@ public interface IcebergConverters {
             // decimal converter
             new SimpleIcebergConverter<>(Types.DecimalType.of(10, 5), DataType.FLOAT8, Double::parseDouble),
             new SimpleIcebergConverter<>(Types.DecimalType.of(10, 5), DataType.NUMERIC, BigDecimal::new),
-            //  date converter
-            new SimpleIcebergConverter<>(Types.DateType.get(), DataType.DATE, LocalDate::parse),
-            //  time converter
-            new SimpleIcebergConverter<>(Types.TimeType.get(), DataType.TIME, LocalTime::parse),
-            //  timestamp converter
+            new SimpleIcebergConverter<>(Types.DateType.get(), DataType.DATE, LocalDate::parse)
+                    .withPushdownConverter(DateTimeUtil::daysFromDate),
+            new SimpleIcebergConverter<>(Types.TimeType.get(), DataType.TIME, LocalTime::parse)
+                    .withPushdownConverter(DateTimeUtil::microsFromTime),
             new SimpleIcebergConverter<>(Types.TimestampType.withoutZone(), DataType.TIMESTAMP, val ->
                     LocalDateTime.parse(val, GreenplumDateTime.DATETIME_FORMATTER)
-            ),
+            ).withPushdownConverter(DateTimeUtil::microsFromTimestamp),
             new SimpleIcebergConverter<>(Types.TimestampType.withoutZone(), DataType.TIMESTAMP_WITH_TIME_ZONE,
                     val -> LocalDateTime.parse(val, GreenplumDateTime.DATETIME_WITH_TIMEZONE_FORMATTER)
-            ),
+            ).withPushdownConverter(DateTimeUtil::microsFromTimestamp),
             new SimpleIcebergConverter<>(Types.TimestampType.withZone(), DataType.TIMESTAMP_WITH_TIME_ZONE, val ->
                     OffsetDateTime.parse(val, GreenplumDateTime.DATETIME_WITH_TIMEZONE_FORMATTER)
-            ),
+            ).withPushdownConverter(DateTimeUtil::microsFromTimestamptz),
             // string converter
             new SimpleIcebergConverter<>(Types.StringType.get(), DataType.VARCHAR, Function.identity()),
             new SimpleIcebergConverter<>(Types.StringType.get(), DataType.TEXT, Function.identity())
