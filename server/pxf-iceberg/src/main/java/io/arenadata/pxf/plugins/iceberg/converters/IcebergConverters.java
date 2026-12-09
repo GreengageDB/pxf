@@ -25,6 +25,8 @@ public interface IcebergConverters {
             new SimpleIcebergConverter<>(Types.UUIDType.get(), DataType.UUID, UUID::fromString),
             // integer converter
             new SimpleIcebergConverter<>(Types.IntegerType.get(), DataType.INTEGER, Integer::parseInt),
+            // integer converter for pushdown filter
+            new SimpleIcebergConverter<>(Types.LongType.get(), DataType.INTEGER, Long::parseLong),
             // long converter
             new SimpleIcebergConverter<>(Types.LongType.get(), DataType.BIGINT, Long::parseLong),
             // boolean converter
