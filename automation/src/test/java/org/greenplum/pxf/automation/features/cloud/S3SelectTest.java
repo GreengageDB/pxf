@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.cloud;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import jsystem.framework.system.SystemManagerImpl;
 import org.greenplum.pxf.automation.components.minio.Minio;
@@ -14,6 +15,7 @@ import static org.greenplum.pxf.automation.features.tpch.LineItem.LINEITEM_SCHEM
 /**
  * Functional S3 Select Test
  */
+@WorksWithFDW
 @Feature("S3 Select")
 public class S3SelectTest extends BaseFeature {
 

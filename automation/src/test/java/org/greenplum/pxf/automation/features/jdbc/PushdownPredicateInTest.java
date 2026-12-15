@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -13,7 +14,6 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.testng.Assert;
 import org.testng.annotations.Test;
 
@@ -23,6 +23,7 @@ import static org.greenplum.pxf.automation.PxfTestConstant.*;
 import static org.greenplum.pxf.automation.PxfTestUtil.getCmdResult;
 import static org.junit.Assert.assertEquals;
 
+@WorksWithFDW
 @Feature("Pushdown predicate IN")
 public class PushdownPredicateInTest extends BaseFeature {
     private static final String SOURCE_TABLE_NAME = "predicate_in_source_table";
@@ -60,29 +61,25 @@ public class PushdownPredicateInTest extends BaseFeature {
 
     @Override
     protected void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            latestMasterLog = String.format(GET_LATEST_MASTER_LOG_COMMAND, getMasterLogDirectory());
-            String pxfHome = cluster.getPxfHome();
-            restartCommand = pxfHome + "/bin/pxf restart";
-            String pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_ORACLE_SERVER_PROFILE);
-            pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
-            String pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
-            cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfJdbcSiteConfPath, true, false);
-            if (cluster instanceof MultiNodeCluster) {
-                pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
-            }
-            pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
-            oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
-            prepareData();
-            changeLogLevel("debug");
+        latestMasterLog = String.format(GET_LATEST_MASTER_LOG_COMMAND, getMasterLogDirectory());
+        String pxfHome = cluster.getPxfHome();
+        restartCommand = pxfHome + "/bin/pxf restart";
+        String pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_ORACLE_SERVER_PROFILE);
+        pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
+        String pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
+        cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfJdbcSiteConfPath, true, false);
+        if (cluster instanceof MultiNodeCluster) {
+            pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
         }
+        pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
+        oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
+        prepareData();
+        changeLogLevel("debug");
     }
 
     @Override
     public void afterClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            changeLogLevel("info");
-        }
+        changeLogLevel("info");
     }
 
     @Step("Prepare data")

@@ -716,8 +716,11 @@ public abstract class TableFactory {
      * @return PXF Writable External or Foreign table
      */
     public static ExternalTable getPxfJdbcWritableTable(String name, String[] fields, String dataSourcePath, String server) {
-        String customParameter = server != null ? "SERVER=" + server : null;
-        return getPxfJdbcWritableTable(name, fields, dataSourcePath, null, null, null, customParameter);
+        ExternalTable exTable = getPxfJdbcWritableTable(name, fields, dataSourcePath, null, null, null, null);
+        if (server != null) {
+            exTable.setServer("SERVER=" + server);
+        }
+        return exTable;
     }
 
     /**

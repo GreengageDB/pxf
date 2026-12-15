@@ -114,7 +114,12 @@ public class ForeignTable extends WritableExternalTable {
             for (String param : params) {
                 // parse parameter, each one is KEY=VALUE
                 String[] paramPair = param.split("=");
-                appendOption(joiner, paramPair[0], paramPair[1]);
+                String optionName = paramPair[0];
+                // Legacy JDBC option names can contain dots and hyphens.
+                if (!optionName.matches("[a-zA-Z_][a-zA-Z_0-9]*")) {
+                    optionName = "\"" + optionName.replace("\"", "\"\"") + "\"";
+                }
+                appendOption(joiner, optionName, paramPair[1]);
             }
         }
         return joiner.toString();

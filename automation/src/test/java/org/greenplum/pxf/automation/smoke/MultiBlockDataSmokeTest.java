@@ -1,14 +1,16 @@
 package org.greenplum.pxf.automation.smoke;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
-import org.greenplum.pxf.automation.structures.tables.pxf.ReadableExternalTable;
+import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
 import org.greenplum.pxf.automation.utils.fileformats.FileFormatsUtils;
 import org.testng.annotations.Test;
 
 import org.greenplum.pxf.automation.datapreparer.MultiLineSmokeDataPreparer;
 
+@WorksWithFDW
 @Feature("PXF on large HDFS text file")
 public class MultiBlockDataSmokeTest extends BaseSmoke {
     protected String multiBlockedFile = "multiblock.csv";
@@ -28,15 +30,10 @@ public class MultiBlockDataSmokeTest extends BaseSmoke {
     }
 
     @Override
-    @Step("Create GPDB external table directed to the HDFS file")
+    @Step("Create GPDB table directed to the HDFS file")
     protected void createTables() throws Exception {
-        // Create GPDB external table
-        exTable = new ReadableExternalTable("pxf_smoke_multi_blocked_data",
-                new String[] { "t1 text", "a1 integer" }, hdfs.getWorkingDirectory() + "/" + multiBlockedFile, "TEXT");
-        exTable.setFragmenter("org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter");
-        exTable.setAccessor("org.greenplum.pxf.plugins.hdfs.LineBreakAccessor");
-        exTable.setResolver("org.greenplum.pxf.plugins.hdfs.StringPassResolver");
-        exTable.setDelimiter(",");
+        exTable = TableFactory.getPxfReadableTextTable("pxf_smoke_multi_blocked_data",
+                new String[] { "t1 text", "a1 integer" }, hdfs.getWorkingDirectory() + "/" + multiBlockedFile, ",");
         exTable.setHost(pxfHost);
         exTable.setPort(pxfPort);
 

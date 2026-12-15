@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -12,7 +13,6 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.junit.Assert;
 import org.testng.annotations.Test;
 
@@ -21,6 +21,7 @@ import java.util.List;
 import static org.greenplum.pxf.automation.PxfTestConstant.*;
 import static org.greenplum.pxf.automation.PxfTestUtil.getCmdResult;
 
+@WorksWithFDW
 @Feature("JDBC back pressure")
 public class JdbcBackPressureTest extends BaseFeature {
     private static final String PXF_SERVER_PROFILE = "backpressure";
@@ -73,21 +74,19 @@ public class JdbcBackPressureTest extends BaseFeature {
 
     @Override
     public void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            String pxfHome = cluster.getPxfHome();
-            pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_SERVER_PROFILE);
-            pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
-            pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
-            pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
-            if (cluster instanceof MultiNodeCluster) {
-                pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
-            }
-            restartCommand = pxfHome + "/bin/pxf restart";
-            cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
-            oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
-            prepareData();
-            restartWithChangeLogLevel("trace");
+        String pxfHome = cluster.getPxfHome();
+        pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_SERVER_PROFILE);
+        pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
+        pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
+        pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
+        if (cluster instanceof MultiNodeCluster) {
+            pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
         }
+        restartCommand = pxfHome + "/bin/pxf restart";
+        cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
+        oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
+        prepareData();
+        restartWithChangeLogLevel("trace");
     }
 
     @Override
@@ -96,9 +95,7 @@ public class JdbcBackPressureTest extends BaseFeature {
 
     @Override
     public void afterClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            restartWithChangeLogLevel("info");
-        }
+        restartWithChangeLogLevel("info");
     }
 
     @Step("Prepare data")

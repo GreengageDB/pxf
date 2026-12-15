@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -8,12 +9,12 @@ import org.greenplum.pxf.automation.components.oracle.Oracle;
 import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.testng.annotations.Test;
 
 import static org.greenplum.pxf.automation.PxfTestConstant.*;
 import static org.testng.Assert.assertEquals;
 
+@WorksWithFDW
 @Feature("Oracle parallel session")
 public class OracleParallelSessionTest extends BaseFeature {
     private static final String PXF_ORACLE_SERVER_PROFILE = "oracle-parallel";
@@ -54,13 +55,11 @@ public class OracleParallelSessionTest extends BaseFeature {
 
     @Override
     public void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            String pxfHome = cluster.getPxfHome();
-            pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_ORACLE_SERVER_PROFILE);
-            pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
-            pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
-            oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
-        }
+        String pxfHome = cluster.getPxfHome();
+        pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_ORACLE_SERVER_PROFILE);
+        pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
+        pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
+        oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
     }
 
     @Test(groups = {"features", "jdbc"}, description = "Set default parameters for parallel queries")

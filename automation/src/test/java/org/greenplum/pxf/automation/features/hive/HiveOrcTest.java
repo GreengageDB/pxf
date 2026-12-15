@@ -1,5 +1,7 @@
 package org.greenplum.pxf.automation.features.hive;
 
+import annotations.SkipForFDW;
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.apache.hadoop.conf.Configuration;
@@ -21,6 +23,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@WorksWithFDW
 @Feature("Hive ORC")
 public class HiveOrcTest extends HiveBaseTest {
     private static final String ORC_LARGE_DATA_TYPE = "struct<col1:int,col2:string>";
@@ -233,6 +236,7 @@ public class HiveOrcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @SkipForFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void hiveLongBinaryType() throws Exception {
 
@@ -346,6 +350,7 @@ public class HiveOrcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @SkipForFDW
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
     public void storeAsOrcMultiFileGetVectorized() throws Exception {
 
@@ -361,6 +366,7 @@ public class HiveOrcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @SkipForFDW
     @Test(groups = {"features"})
     public void defaultAnalyze() throws Exception {
 
@@ -414,6 +420,7 @@ public class HiveOrcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @SkipForFDW
     @Test(groups = {"features", "hcatalog"})
     @Ignore
     public void aggregateQueries() throws Exception {

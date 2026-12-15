@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.reload;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.apache.commons.lang3.StringUtils;
@@ -36,6 +37,7 @@ import static org.greenplum.pxf.automation.PxfTestUtil.getCmdResult;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 
+@WorksWithFDW
 @Feature("PXF reload")
 public class PxfReloadTest extends BaseFeature {
     private static final int INIT_QUERY_DELAY = 15;
@@ -90,51 +92,45 @@ public class PxfReloadTest extends BaseFeature {
 
     @Override
     protected void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            String pxfHome = cluster.getPxfHome();
-            String pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
+        String pxfHome = cluster.getPxfHome();
+        String pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
 
-            String pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_RELOAD_SERVER_PROFILE);
-            cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfJdbcSiteConfPath, true, false);
+        String pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_RELOAD_SERVER_PROFILE);
+        cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfJdbcSiteConfPath, true, false);
 
-            String pxfSecondJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_RELOAD_SECOND_SERVER_PROFILE);
-            cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfSecondJdbcSiteConfPath, true, false);
+        String pxfSecondJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_RELOAD_SECOND_SERVER_PROFILE);
+        cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfSecondJdbcSiteConfPath, true, false);
 
-            if (cluster instanceof MultiNodeCluster) {
-                pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
-                masterNode = ((MultiNodeCluster) cluster).getNode(CoordinatorNode.class, PhdCluster.EnumClusterServices.pxf).get(0);
-            }
-            pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
-            //hdfs preparation
-            String resourcePath = "target/classes" + testPackageLocation;
-            String newPath = "/tmp/publicstage/pxf";
-            cluster.copyFileToNodes(new File(resourcePath + throwOn10000Accessor
-                    + SUFFIX_CLASS).getAbsolutePath(), newPath
-                    + testPackageLocation, true, false);
-            cluster.addPathToPxfClassPath(newPath);
-            protocol = ProtocolUtils.getProtocol();
-            cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
-            prepareSourceTable(SOURCE_TABLE_NAME);
-            prepareSourceTable(SOURCE_TABLE_NAME_2);
-            cluster.restart(PhdCluster.EnumClusterServices.pxf);
+        if (cluster instanceof MultiNodeCluster) {
+            pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
+            masterNode = ((MultiNodeCluster) cluster).getNode(CoordinatorNode.class, PhdCluster.EnumClusterServices.pxf).get(0);
         }
+        pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
+        //hdfs preparation
+        String resourcePath = "target/classes" + testPackageLocation;
+        String newPath = "/tmp/publicstage/pxf";
+        cluster.copyFileToNodes(new File(resourcePath + throwOn10000Accessor
+                + SUFFIX_CLASS).getAbsolutePath(), newPath
+                + testPackageLocation, true, false);
+        cluster.addPathToPxfClassPath(newPath);
+        protocol = ProtocolUtils.getProtocol();
+        cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
+        prepareSourceTable(SOURCE_TABLE_NAME);
+        prepareSourceTable(SOURCE_TABLE_NAME_2);
+        cluster.restart(PhdCluster.EnumClusterServices.pxf);
     }
 
     @Override
     protected void beforeMethod() throws Exception {
-        if (!FDWUtils.useFDW) {
-            cleanLogs();
-            // Table to check the sessions in the pg_stat_activity table
-            pgStatActivity = new Table("pgStatActivityResult", null);
-        }
+        cleanLogs();
+        // Table to check the sessions in the pg_stat_activity table
+        pgStatActivity = new Table("pgStatActivityResult", null);
     }
 
     @Override
     protected void afterMethod() throws Exception {
         // Need to restart pxf service to clean the sessions and shutdown pools
-        if (!FDWUtils.useFDW) {
-            cluster.restart(PhdCluster.EnumClusterServices.pxf);
-        }
+        cluster.restart(PhdCluster.EnumClusterServices.pxf);
     }
 
     @Test(groups = {"features", "gpdb"})
@@ -220,21 +216,24 @@ public class PxfReloadTest extends BaseFeature {
 
         checkSessionCount(SELECT_EXT_QUERY_PART, 2);
 
-        cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s default");
+        // Targeted reload matches the server name, not the configuration directory.
+        String reloadServer = FDWUtils.useFDW ? "default_jdbc" : PXF_RELOAD_DEFAULT_PROFILE;
+        cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s " + reloadServer);
 
         int shutDownPoolCount = 0;
         for (Node pxfNode : pxfNodes) {
             cluster.copyFromRemoteMachine(pxfNode.getUserName(), pxfNode.getPassword(), pxfNode.getHost(), pxfLogFile, PXF_TEMP_LOG_PATH);
             copyLogs(getMethodName(), pxfNode.getHost());
             // Must be 1 record on each segment host
-            String result = getCmdResult(cluster, String.format(GREP_RELOAD_COMMAND_TEMPLATE, "profile=jdbc, server=default"));
+            String result = getCmdResult(cluster, String.format(GREP_RELOAD_COMMAND_TEMPLATE, "profile=jdbc, server=" + reloadServer));
             assertEquals("1", result);
             // Maybe 1 or 2 records for all segments. It depends on where 2 queries run. If on the different servers then 2 records.
             // If on the same servers - 1 record.
             shutDownPoolCount += Integer.parseInt(getCmdResult(cluster, GREP_SHUTDOWN_COMMAND));
             cluster.deleteFileFromNodes(PXF_TEMP_LOG_FILE, false);
         }
-        assertTrue(shutDownPoolCount > 0 && shutDownPoolCount <= 2);
+        assertTrue("Expected 1 or 2 JDBC pools to shut down for server " + reloadServer + ", got " + shutDownPoolCount,
+                shutDownPoolCount > 0 && shutDownPoolCount <= 2);
         checkSessionCount(SELECT_EXT_QUERY_PART, 0);
         checkSessionCount(SELECT_EXT_QUERY_HDFS_PART, 1);
     }
@@ -253,23 +252,26 @@ public class PxfReloadTest extends BaseFeature {
                 String.format(SELECT_INT_QUERY_PART_TEMPLATE, SOURCE_TABLE_NAME_2)
         );
 
-        checkSessionCount(SELECT_EXT_QUERY_PART, 2);
+        String firstQuery = SELECT_EXT_QUERY_PART + " " + EXT_READ_TABLE_NAME + " ";
+        String secondQuery = SELECT_EXT_QUERY_PART + " " + EXT_READ_TABLE_NAME_2 + " ";
+        checkActiveQueries(firstQuery, true, secondQuery);
 
-        cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s " + PXF_RELOAD_SERVER_PROFILE);
+        String reloadServer = FDWUtils.useFDW ? "reload_jdbc" : PXF_RELOAD_SERVER_PROFILE;
+        cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s " + reloadServer);
 
         int shutDownPoolCount = 0;
         for (Node pxfNode : pxfNodes) {
             cluster.copyFromRemoteMachine(pxfNode.getUserName(), pxfNode.getPassword(), pxfNode.getHost(), pxfLogFile, PXF_TEMP_LOG_PATH);
             copyLogs(getMethodName(), pxfNode.getHost());
             // Must be 1 record on each segment host
-            String result = getCmdResult(cluster, String.format(GREP_RELOAD_COMMAND_TEMPLATE, "profile=jdbc, server=reload"));
+            String result = getCmdResult(cluster, String.format(GREP_RELOAD_COMMAND_TEMPLATE, "profile=jdbc, server=" + reloadServer));
             assertEquals("1", result);
             // Must be 1 record for all segments because we reload only 1 profile
             shutDownPoolCount += Integer.parseInt(getCmdResult(cluster, GREP_SHUTDOWN_COMMAND));
             cluster.deleteFileFromNodes(PXF_TEMP_LOG_FILE, false);
         }
         assertEquals(1, shutDownPoolCount);
-        checkSessionCount(SELECT_EXT_QUERY_PART, 1);
+        checkActiveQueries(firstQuery, false, secondQuery);
     }
 
     @Test(groups = {"features", "gpdb"})
@@ -321,23 +323,26 @@ public class PxfReloadTest extends BaseFeature {
                 String.format(INSERT_INT_QUERY_PART_TEMPLATE, TARGET_TABLE_NAME_2)
         );
 
-        checkSessionCount(INSERT_EXT_QUERY_PART, 2);
+        String firstQuery = String.format(INSERT_INT_QUERY_PART_TEMPLATE, EXT_WRITE_TABLE_NAME) + " ";
+        String secondQuery = String.format(INSERT_INT_QUERY_PART_TEMPLATE, EXT_WRITE_TABLE_NAME_2) + " ";
+        checkActiveQueries(firstQuery, true, secondQuery);
 
-        cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s " + PXF_RELOAD_SERVER_PROFILE);
+        String reloadServer = FDWUtils.useFDW ? "reload_jdbc" : PXF_RELOAD_SERVER_PROFILE;
+        cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s " + reloadServer);
 
         int shutDownPoolCount = 0;
         for (Node pxfNode : pxfNodes) {
             cluster.copyFromRemoteMachine(pxfNode.getUserName(), pxfNode.getPassword(), pxfNode.getHost(), pxfLogFile, PXF_TEMP_LOG_PATH);
             copyLogs(getMethodName(), pxfNode.getHost());
             // Must be 1 record on each segment host
-            String result = getCmdResult(cluster, String.format(GREP_RELOAD_COMMAND_TEMPLATE, "profile=jdbc, server=reload"));
+            String result = getCmdResult(cluster, String.format(GREP_RELOAD_COMMAND_TEMPLATE, "profile=jdbc, server=" + reloadServer));
             assertEquals("1", result);
             // Must be 1 record per each segment host because jdbc writable table run query for each logical segment
             shutDownPoolCount += Integer.parseInt(getCmdResult(cluster, GREP_SHUTDOWN_COMMAND));
             cluster.deleteFileFromNodes(PXF_TEMP_LOG_FILE, false);
         }
         assertEquals(2, shutDownPoolCount);
-        checkSessionCount(INSERT_EXT_QUERY_PART, 1);
+        checkActiveQueries(firstQuery, false, secondQuery);
     }
 
     @Step("Prepare source table")
@@ -362,6 +367,22 @@ public class PxfReloadTest extends BaseFeature {
         gpdb.queryResults(gpStatActivityResult, PG_STAT_ACTIVITY_QUERY);
         System.out.println(gpStatActivityResult.getData());
         Assert.assertEquals(countArrayListsWithField(gpStatActivityResult.getData(), text), expectedCount, String.format("Should be %s sessions with query", expectedCount));
+    }
+
+    @Step("Check which external queries are still active")
+    private void checkActiveQueries(String firstQuery, boolean firstQueryActive, String secondQuery) {
+        // Match the outer statements by prefix, not the JDBC statements or idle sessions.
+        // The trailing space distinguishes the first table name from the second one.
+        String query = String.format("SELECT count(*) FILTER (WHERE strpos(query, '%s') = 1), " +
+                        "count(*) FILTER (WHERE strpos(query, '%s') = 1) FROM pg_stat_activity " +
+                        "WHERE datname = current_database() AND usename = 'gpadmin' AND state = 'active'",
+                firstQuery, secondQuery);
+        Awaitility.waitAtMost(INIT_QUERY_DELAY, SECONDS).untilAsserted(() -> {
+            gpdb.queryResults(pgStatActivity, query);
+            List<String> counts = pgStatActivity.getData().get(0);
+            Assert.assertEquals(Integer.parseInt(counts.get(0)) > 0, firstQueryActive, "Active query: " + firstQuery);
+            Assert.assertTrue(Integer.parseInt(counts.get(1)) > 0, "Expected active query: " + secondQuery);
+        });
     }
 
     @Step("Prepare write source tables")

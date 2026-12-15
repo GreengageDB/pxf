@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.cloud;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -16,6 +17,7 @@ import java.io.File;
 
 import static org.greenplum.pxf.automation.features.tpch.LineItem.LINEITEM_SCHEMA;
 
+@WorksWithFDW
 @Feature("S3 Minio")
 public class S3Test extends BaseFeature {
 

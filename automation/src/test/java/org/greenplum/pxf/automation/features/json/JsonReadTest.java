@@ -1,12 +1,13 @@
 package org.greenplum.pxf.automation.features.json;
 
-import annotations.FailsWithFDW;
+import annotations.SkipForFDW;
 import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.apache.commons.lang.StringUtils;
 import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
+import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.greenplum.pxf.automation.utils.system.ProtocolEnum;
 import org.greenplum.pxf.automation.utils.system.ProtocolUtils;
 import org.testng.annotations.Test;
@@ -247,22 +248,10 @@ public class JsonReadTest extends BaseFeature {
     }
 
     /**
-     * Test JSON file with pretty print format. One of the records
-     * is malformed. In that case the whole line will be
-     * replaced by NULLs.
+     * Verify that a malformed pretty-printed JSON record causes a read error.
      *
      * @throws Exception if test fails to run
      */
-    // Some of these tests failing because the returned error has extra quotes "
-    // For e.g.:
-    // ""[truncated 73 chars]; line: 3, column: 22]'. invalid JSON record
-    //  Instead of
-    // "[truncated 73 chars]; line: 3, column: 22]'. invalid JSON record
-    // This is getting appended in toCsvField method of GreenplumCSV.java
-    // And is happening only for the error cases. Adding escape "\" doesn't help here as well.
-
-    // TODO: May be create a separate test suite for all these failing tests
-    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void malformedRecord() throws Exception {
         prepareExternalTable("jsontest_malformed_record", TWEETS_FIELDS, hdfsPath + FILENAME_BROKEN + SUFFIX_JSON, "custom");
@@ -275,7 +264,7 @@ public class JsonReadTest extends BaseFeature {
                 "SPLIT_BY_FILE=true"});
         gpdb.createTableAndVerify(exTable);
         // Verify results
-        runSqlTest("features/hdfs/readable/json/malformed_record");
+        runJsonErrorSqlTest("malformed_record");
     }
 
     /**
@@ -285,7 +274,8 @@ public class JsonReadTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
+    // JSON already uses CSV transport in FDW; there is no second wire format to test.
+    @SkipForFDW
     @Test(groups = {"features", "gpdb", "security"})
     public void malformedRecordWithCsvWireFormat() throws Exception {
         prepareExternalTable("jsontest_malformed_record", TWEETS_FIELDS, hdfsPath + FILENAME_BROKEN + SUFFIX_JSON, "CSV");
@@ -307,7 +297,6 @@ public class JsonReadTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void malformedRecordWithRejectLimit() throws Exception {
         prepareExternalTable("jsontest_malformed_record_with_reject_limit", TWEETS_FIELDS, hdfsPath + FILENAME_BROKEN + SUFFIX_JSON, "custom");
@@ -324,7 +313,7 @@ public class JsonReadTest extends BaseFeature {
         exTable.setErrorTable("true");
         gpdb.createTableAndVerify(exTable);
         // Verify results
-        runSqlTest("features/hdfs/readable/json/malformed_record_with_reject_limit");
+        runJsonErrorSqlTest("malformed_record_with_reject_limit");
     }
 
     /**
@@ -333,7 +322,8 @@ public class JsonReadTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
+    // JSON already uses CSV transport in FDW; there is no second wire format to test.
+    @SkipForFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void malformedRecordWithRejectLimitWithCsvWireFormat() throws Exception {
         prepareExternalTable("jsontest_malformed_record_with_reject_limit", TWEETS_FIELDS, hdfsPath + FILENAME_BROKEN + SUFFIX_JSON, "CSV");
@@ -361,13 +351,12 @@ public class JsonReadTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void mismatchedTypes() throws Exception {
         prepareExternalTable("jsontest_mismatched_types", SUPPORTED_PRIMITIVE_FIELDS, hdfsPath + FILENAME_MISMATCHED_TYPES + SUFFIX_JSON, "custom");
         gpdb.createTableAndVerify(exTable);
         // Verify results
-        runSqlTest("features/hdfs/readable/json/mismatched_types");
+        runJsonErrorSqlTest("mismatched_types");
     }
 
     /**
@@ -379,7 +368,6 @@ public class JsonReadTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void mismatchedTypesWithRejectLimit() throws Exception {
         prepareExternalTable("jsontest_mismatched_types_with_reject_limit", SUPPORTED_PRIMITIVE_FIELDS, hdfsPath + FILENAME_MISMATCHED_TYPES + SUFFIX_JSON, "custom");
@@ -387,7 +375,12 @@ public class JsonReadTest extends BaseFeature {
         exTable.setErrorTable("true");
         gpdb.createTableAndVerify(exTable);
         // Verify results
-        runSqlTest("features/hdfs/readable/json/mismatched_types_with_reject_limit");
+        runJsonErrorSqlTest("mismatched_types_with_reject_limit");
+    }
+
+    private void runJsonErrorSqlTest(String scenario) throws Exception {
+        // Keep the legacy expectations intact: FDW exposes different error text and context.
+        runSqlTest("features/hdfs/readable/json/" + scenario + (FDWUtils.useFDW ? "_fdw" : ""));
     }
 
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
