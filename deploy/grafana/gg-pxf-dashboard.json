@@ -2900,7 +2900,7 @@
         "name": "cluster_name",
         "options": [],
         "query": {
-          "query": "label_values(system_cpu_usage{cluster_name=~\".*\"}, cluster_name)",
+          "query": "label_values(system_cpu_usage, cluster_name)",
           "refId": "StandardVariableQuery"
         },
         "refresh": 1,
