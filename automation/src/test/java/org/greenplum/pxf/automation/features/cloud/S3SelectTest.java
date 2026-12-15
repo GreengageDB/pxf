@@ -5,7 +5,7 @@ import io.qameta.allure.Feature;
 import jsystem.framework.system.SystemManagerImpl;
 import org.greenplum.pxf.automation.components.minio.Minio;
 import org.greenplum.pxf.automation.features.BaseFeature;
-import org.greenplum.pxf.automation.structures.tables.pxf.ReadableExternalTable;
+import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
 import org.testng.annotations.Test;
 
 import java.nio.file.Paths;
@@ -173,19 +173,12 @@ public class S3SelectTest extends BaseFeature {
 
         String tableName = "s3select_" + name;
         String locationPath = BUCKET_NAME + "/" + tableName + "/" + fileName;
-        String serverParam = (server == null) ? null : "server=" + server;
 
         minio.createBucket(BUCKET_NAME);
         minio.uploadFile(BUCKET_NAME, tableName + "/" + fileName, Paths.get(srcPath + fileName));
 
-        exTable = new ReadableExternalTable(tableName, fields, locationPath, "CSV");
-        exTable.setProfile("s3:" + format);
-        exTable.setServer(serverParam);
-
-        if (delimiter != null)
-            exTable.setDelimiter(delimiter);
-        if (userParameters != null)
-            exTable.setUserParameters(userParameters);
+        exTable = TableFactory.getPxfS3ReadableTable(tableName, fields, locationPath,
+                "CSV", "s3:" + format, server, false, delimiter, userParameters);
 
         gpdb.createTableAndVerify(exTable);
 
