@@ -258,6 +258,8 @@ public class PxfReloadTest extends BaseFeature {
 
         String reloadServer = FDWUtils.useFDW ? "reload_jdbc" : PXF_RELOAD_SERVER_PROFILE;
         cluster.runCommandOnNodes(Collections.singletonList(masterNode), "pxf cluster reload -a -p jdbc -s " + reloadServer);
+        // Check before copying logs: the unaffected query can finish while the logs are being collected.
+        checkActiveQueries(firstQuery, false, secondQuery);
 
         int shutDownPoolCount = 0;
         for (Node pxfNode : pxfNodes) {
@@ -271,7 +273,6 @@ public class PxfReloadTest extends BaseFeature {
             cluster.deleteFileFromNodes(PXF_TEMP_LOG_FILE, false);
         }
         assertEquals(1, shutDownPoolCount);
-        checkActiveQueries(firstQuery, false, secondQuery);
     }
 
     @Test(groups = {"features", "gpdb"})
