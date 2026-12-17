@@ -2,10 +2,12 @@ package org.greenplum.pxf.automation.components.oracle;
 
 import org.greenplum.pxf.automation.components.common.DbSystemObject;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
-import org.greenplum.pxf.automation.utils.jsystem.report.ReportUtils;
 
+import java.sql.Connection;
 import java.sql.DatabaseMetaData;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 
 /**
  * Oracle System Object
@@ -27,6 +29,11 @@ public class Oracle extends DbSystemObject {
 
     public String getDriver() {
         return driver;
+    }
+
+    /** Opens an independent Oracle session for a caller-managed transaction. */
+    public Connection openConnection() throws SQLException {
+        return DriverManager.getConnection(address);
     }
 
     @Override
