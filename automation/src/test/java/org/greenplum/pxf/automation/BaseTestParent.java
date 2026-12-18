@@ -160,6 +160,17 @@ public abstract class BaseTestParent {
         removeWorkingDirectory(hdfsNonSecure);
     }
 
+    @AfterSuite(alwaysRun = true)
+    public final void cleanExternalAndForeignTables() throws Exception {
+        if (ProtocolUtils.getPxfTestKeepData().equals("true")) {
+            return;
+        }
+        Gpdb automationGpdb = (Gpdb) systemManager.getSystemObjectByXPath("/sut/gpdb");
+        Gpdb encodingGpdb = (Gpdb) systemManager.getSystemObjectByXPath("/sut/gpdb2");
+        automationGpdb.cleanAutomationExternalAndForeignTables();
+        encodingGpdb.cleanAutomationExternalAndForeignTables();
+    }
+
     /**
      * will be called before each test method start
      *
