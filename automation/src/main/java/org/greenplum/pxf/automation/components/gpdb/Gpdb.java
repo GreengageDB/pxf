@@ -29,22 +29,32 @@ public class Gpdb extends DbSystemObject {
 	private static final String DEFAULT_PORT = "5432";
 	private static final String GREENGAGE_DATABASE_PREFIX = "Database ";
 	private static final String IF_NOT_EXISTS_OPTION = "IF NOT EXISTS";
+	// GGDB 7 also lists external tables in pg_foreign_table; drop those as EXTERNAL only.
 	private static final String PUBLIC_EXTERNAL_AND_FOREIGN_TABLES = String.join("\n",
+			"WITH external_tables AS (SELECT reloid FROM pg_catalog.pg_exttable)",
 			"SELECT c.relname, t.kind",
 			"FROM (",
-			"    SELECT reloid, 'EXTERNAL' AS kind FROM pg_catalog.pg_exttable",
+			"    SELECT reloid, 'EXTERNAL' AS kind FROM external_tables",
 			"    UNION ALL",
-			"    SELECT ftrelid, 'FOREIGN' FROM pg_catalog.pg_foreign_table",
+			"    SELECT f.ftrelid, 'FOREIGN' FROM pg_catalog.pg_foreign_table f",
+			"    WHERE NOT EXISTS (SELECT 1 FROM external_tables e WHERE e.reloid = f.ftrelid)",
 			") t",
 			"JOIN pg_catalog.pg_class c ON c.oid = t.reloid",
 			"JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace",
 			"WHERE n.nspname = 'public'");
 	private static final String EXTERNAL_AND_FOREIGN_TABLE_CLEANUP = String.join("\n",
 			"DO $$",
-			"DECLARE tbl record;",
+			"DECLARE",
+			"    commands text[];",
+			"    command text;",
 			"BEGIN",
-			"    FOR tbl IN", PUBLIC_EXTERNAL_AND_FOREIGN_TABLES, "    LOOP",
-			"        EXECUTE pg_catalog.format('DROP %s TABLE public.%I', tbl.kind, tbl.relname);",
+			// On GGDB 7 pg_exttable is a volatile view and can change as tables are dropped.
+			"    commands := ARRAY(",
+			"        SELECT pg_catalog.format('DROP %s TABLE public.%I CASCADE', tbl.kind, tbl.relname)",
+			"        FROM (", PUBLIC_EXTERNAL_AND_FOREIGN_TABLES, "        ) tbl",
+			"    );",
+			"    FOREACH command IN ARRAY COALESCE(commands, ARRAY[]::text[]) LOOP",
+			"        EXECUTE command;",
 			"    END LOOP;",
 			"END $$");
 

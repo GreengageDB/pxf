@@ -194,7 +194,9 @@ recreated. This workflow does not deploy changes to the PXF server itself.
 
 At the end of a TestNG suite, all external and foreign tables are removed from
 `public` in the dedicated `pxfautomation` and `pxfautomation_encoding` databases,
-regardless of `USE_FDW`. Pass `PXF_TEST_KEEP_DATA=true` to `make` to skip cleanup for debugging.
+regardless of `USE_FDW`. Cleanup uses `CASCADE`, so dependent objects can also
+be removed outside `public`. Pass `PXF_TEST_KEEP_DATA=true` to `make` to skip
+cleanup for debugging.
 
 ### Environment Variables
 
