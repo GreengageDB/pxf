@@ -12,10 +12,14 @@ import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.springframework.util.Assert;
 
 import java.io.File;
+import java.sql.Connection;
+import java.sql.DriverManager;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Properties;
 
 /**
  * GPDB system object, defines functionality for GPDB Data Base.
@@ -25,10 +29,29 @@ public class Gpdb extends DbSystemObject {
 	private static final String DEFAULT_PORT = "5432";
 	private static final String GREENGAGE_DATABASE_PREFIX = "Database ";
 	private static final String IF_NOT_EXISTS_OPTION = "IF NOT EXISTS";
+	private static final String PUBLIC_EXTERNAL_AND_FOREIGN_TABLES = String.join("\n",
+			"SELECT c.relname, t.kind",
+			"FROM (",
+			"    SELECT reloid, 'EXTERNAL' AS kind FROM pg_catalog.pg_exttable",
+			"    UNION ALL",
+			"    SELECT ftrelid, 'FOREIGN' FROM pg_catalog.pg_foreign_table",
+			") t",
+			"JOIN pg_catalog.pg_class c ON c.oid = t.reloid",
+			"JOIN pg_catalog.pg_namespace n ON n.oid = c.relnamespace",
+			"WHERE n.nspname = 'public'");
+	private static final String EXTERNAL_AND_FOREIGN_TABLE_CLEANUP = String.join("\n",
+			"DO $$",
+			"DECLARE tbl record;",
+			"BEGIN",
+			"    FOR tbl IN", PUBLIC_EXTERNAL_AND_FOREIGN_TABLES, "    LOOP",
+			"        EXECUTE pg_catalog.format('DROP %s TABLE public.%I', tbl.kind, tbl.relname);",
+			"    END LOOP;",
+			"END $$");
 
 	private String sshUserName;
 	private String sshPassword;
 	private int version;
+	private String automationDatabase;
 
 	public Gpdb() {
 	}
@@ -68,6 +91,7 @@ public class Gpdb extends DbSystemObject {
 		}
 
 		connectToDataBase(getDb());
+		automationDatabase = getDb();
 
 		// Create the extensions if they don't exist
 		String extensionName = FDWUtils.useFDW ? "pxf_fdw" : "pxf";
@@ -84,6 +108,30 @@ public class Gpdb extends DbSystemObject {
 
 	public int getVersion() {
 		return version;
+	}
+
+	/**
+     * Drops external and foreign tables only in public in the dedicated automation databases.
+     * */
+	public void cleanAutomationExternalAndForeignTables() throws SQLException {
+		if (!isAutomationDatabase(automationDatabase)) {
+			return;
+		}
+
+		Properties properties = new Properties();
+		if (getUserName() != null) {
+			properties.setProperty("user", getUserName());
+		}
+		// Some tests switch the shared JDBC connection to a different database.
+		String url = "jdbc:postgresql://" + getHost() + ":" + getPort() + "/" + automationDatabase;
+		try (Connection connection = DriverManager.getConnection(url, properties);
+				 Statement statement = connection.createStatement()) {
+			statement.execute(EXTERNAL_AND_FOREIGN_TABLE_CLEANUP);
+		}
+	}
+
+	private static boolean isAutomationDatabase(String database) {
+		return "pxfautomation".equals(database) || "pxfautomation_encoding".equals(database);
 	}
 
 	/**

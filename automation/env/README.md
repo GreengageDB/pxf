@@ -36,6 +36,10 @@ environment. Ensures required services are healthy before tests start.
 Runs a specific integration test group with configurable parameters for FDW
 and SSL modes.
 
+### `sync_it.sh`
+
+Syncs local test files to the running master without executing any tests.
+
 ### `local_it.sh`
 
 **Main entry point for local execution**. Reads configuration from
@@ -157,6 +161,40 @@ Each test scenario can be executed manually by setting environment variables:
 ```bash
 GROUP=gpdb USE_FDW=true bash it.sh
 ```
+
+### Rerun updated tests on running environment
+
+Start the environment once with `bash compose.sh up` from this directory and
+leave it running. After editing the tests on the host, sync them and then run
+the desired test separately:
+
+```bash
+bash sync_it.sh
+```
+
+After the sync succeeds, run the test:
+
+```bash
+docker compose --project-name pxf-it --profile all exec "mdw" sudo -H -u gpadmin bash -l -c "make -C \$TEST_HOME TEST=HiveSmokeTest USE_FDW=true USE_SSL=false"
+```
+
+The script syncs the local Java tests, resources, SQL tests, and build files to
+`$TEST_HOME` in the running `mdw` container. It includes uncommitted and new
+files and removes deleted sources and stale compiled test classes. It keeps the
+Compose-mounted cluster definition and the Maven dependency cache. The cluster,
+installed PXF, and Docker image are unchanged.
+
+Use `bash sync_it.sh --dry-run` to preview changes. Stop any current test
+run before syncing. For a non-default Compose project, set `PROJECT` for the
+sync and use the same name with `docker compose --project-name`. For an SSL
+environment, use `USE_SSL=true bash sync_it.sh`, select
+`-f docker-compose-ssl.yaml` in the separate `docker compose` command.
+Changes are local to the running environment; sync again if the master is
+recreated. This workflow does not deploy changes to the PXF server itself.
+
+At the end of a TestNG suite, all external and foreign tables are removed from
+`public` in the dedicated `pxfautomation` and `pxfautomation_encoding` databases,
+regardless of `USE_FDW`. Pass `PXF_TEST_KEEP_DATA=true` to `make` to skip cleanup for debugging.
 
 ### Environment Variables
 
