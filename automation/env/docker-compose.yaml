@@ -159,24 +159,24 @@ services:
       timeout: 5s
       retries: 12 # Three minutes
 
-#  oracle:
-#    profiles: [all, jdbc]
-#    image: "haoyu233/oracle-12c-ee"
-#    restart: unless-stopped
-#    container_name: oracle
-#    hostname: oracle
-#    privileged: true
-#    environment:
-#      - INIT_MEM_PST=10
-#    ports:
-#      - '1521:1521'
-#      - '8080:8080'
-#    healthcheck:
-#      test: echo "SELECT 333 from dual;" | sqlplus -L system/oracle@ORCL | grep 333 > /dev/null; if [ 0 != $$? ]; then exit 1; fi;
-#      interval: 10s
-#      timeout: 5s
-#      retries: 12 # Three minutes
-#    # mem_limit: 6gb
+  oracle:
+    profiles: [all, jdbc]
+    image: "haoyu233/oracle-12c-ee"
+    restart: unless-stopped
+    container_name: oracle
+    hostname: oracle
+    privileged: true
+    environment:
+      - INIT_MEM_PST=10
+    ports:
+      - '1521:1521'
+      - '8080:8080'
+    healthcheck:
+      test: echo "SELECT 333 from dual;" | sqlplus -L system/oracle@ORCL | grep 333 > /dev/null; if [ 0 != $$? ]; then exit 1; fi;
+      interval: 10s
+      timeout: 5s
+      retries: 12 # Three minutes
+    # mem_limit: 6gb
 
   mysql:
     profiles: [all, jdbc]
