@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.cloud;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -8,6 +9,7 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ReadableExternalTable;
 import org.greenplum.pxf.automation.structures.tables.pxf.WritableExternalTable;
+import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
 import org.greenplum.pxf.automation.utils.tables.ComparisonUtils;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
@@ -16,6 +18,7 @@ import java.io.File;
 
 import static org.greenplum.pxf.automation.features.tpch.LineItem.LINEITEM_SCHEMA;
 
+@WorksWithFDW
 @Feature("S3 Minio")
 public class S3Test extends BaseFeature {
 
@@ -47,33 +50,16 @@ public class S3Test extends BaseFeature {
         String locationPath = BUCKET_NAME + "/" + tableName;
         minio.createBucket(BUCKET_NAME);
 
-        WritableExternalTable writableExternalTable = new WritableExternalTable(tableName, LINEITEM_SCHEMA, locationPath, format);
-        writableExternalTable.setProfile(profile);
-        writableExternalTable.setServer("server=s3");
-        if (setFormatter) {
-            writableExternalTable.setFormatter("pxfwritable_export");
-        }
-        if (delimiter != null)
-            writableExternalTable.setDelimiter(delimiter);
-        if (userParameters != null)
-            writableExternalTable.setUserParameters(userParameters);
-
+        WritableExternalTable writableExternalTable = TableFactory.getPxfS3WritableTable(
+                tableName, LINEITEM_SCHEMA, locationPath, format, profile, "s3", setFormatter, delimiter, userParameters);
         gpdb.createTableAndVerify(writableExternalTable);
         gpdb.insertData(s3SourceTable, writableExternalTable);
 
         // create readable external table to read back from S3, making sure previous insert made it all the way to S3
         tableName = "s3_read_" + name;
 
-        ReadableExternalTable readableExTable = new ReadableExternalTable(tableName, LINEITEM_SCHEMA, locationPath, format);
-        readableExTable.setProfile(profile);
-        readableExTable.setServer("server=s3");
-        if (setFormatter) {
-            readableExTable.setFormatter("pxfwritable_import");
-        }
-        if (delimiter != null)
-            readableExTable.setDelimiter(delimiter);
-        if (userParameters != null)
-            readableExTable.setUserParameters(userParameters);
+        ReadableExternalTable readableExTable = TableFactory.getPxfS3ReadableTable(
+                tableName, LINEITEM_SCHEMA, locationPath, format, profile, "s3", setFormatter, delimiter, userParameters);
         gpdb.createTableAndVerify(readableExTable);
 
         gpdb.queryResults(readableExTable, "SELECT * FROM " + readableExTable.getName() + " ORDER BY 1");

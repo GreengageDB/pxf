@@ -299,6 +299,7 @@ public class Gpdb extends DbSystemObject {
                 "default_jdbc", // Needed for JdbcHiveTest and other JdbcTest which refers to the default server.
                 "default_ssl_jdbc",
                 "database_jdbc",
+                "named_jdbc",
                 "db-session-params_jdbc",
                 "default_file",
                 "default_s3",
@@ -314,7 +315,14 @@ public class Gpdb extends DbSystemObject {
                 "default_test",
                 "default_system",
                 "oracle_jdbc",
+                "oracle-predicate_jdbc",
+                "oracle-parallel_jdbc",
+                "oracle-date-map_jdbc",
                 "mysql_jdbc",
+                "encryption_jdbc",
+                "backpressure_jdbc",
+                "reload_jdbc",
+                "reload-second_jdbc",
 				"parquet_config_hdfs");
 
 		// version below GP7 do not have IF EXISTS / IF NOT EXISTS command options for foreign SERVER creation

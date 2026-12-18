@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -8,7 +9,6 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.testng.annotations.Test;
 
 import java.io.File;
@@ -17,6 +17,7 @@ import static org.greenplum.pxf.automation.PxfTestConstant.PXF_JDBC_SITE_CONF_FI
 import static org.greenplum.pxf.automation.PxfTestConstant.PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE;
 import static org.testng.Assert.assertEquals;
 
+@WorksWithFDW
 @Feature("JDBC JSON features")
 public class JdbcJsonFeatureTest extends BaseFeature {
     private static final String PXF_MYSQL_SERVER_PROFILE = "mysql";
@@ -41,11 +42,9 @@ public class JdbcJsonFeatureTest extends BaseFeature {
 
     @Override
     protected void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            mysql = (Mysql) SystemManagerImpl.getInstance().getSystemObject("mysql");
-            copyJdbcConfFile();
-            prepareData();
-        }
+        mysql = (Mysql) SystemManagerImpl.getInstance().getSystemObject("mysql");
+        copyJdbcConfFile();
+        prepareData();
     }
 
     @Step("Prepare data")

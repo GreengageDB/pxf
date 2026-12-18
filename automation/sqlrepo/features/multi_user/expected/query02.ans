@@ -10,10 +10,6 @@
 GRANT ALL ON TABLE pxf_jdbc_readable_overrideddl TO PUBLIC;
 GRANT
 \set OLD_GP_USER :USER
-DROP ROLE IF EXISTS testuser;
-DROP ROLE
-CREATE ROLE testuser LOGIN;
-CREATE ROLE
 \connect - testuser
 You are now connected to database "pxfautomation" as user "testuser".
 SELECT t1, t2, num1, dub1, dec1, tm, r, bg, b, tn, sml, dt, vc1, c1, encode(bin, 'escape') AS bin, u FROM pxf_jdbc_readable_overrideddl ORDER BY t1;
@@ -56,6 +52,3 @@ SELECT t1, t2, num1, dub1, dec1, tm, r, bg, b, tn, sml, dt, vc1, c1, encode(bin,
  row8                 | s_13 |    8 |   13 |    45678.00002 | 2013-07-20 21:00:00 |  7.7 | 23456789 | t |  8 |  800 | 2015-03-12 | abcde | EUR | 8   | a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a28
  row9                 | s_14 |    9 |   14 |        23457.1 | 2013-07-21 21:00:00 |  7.7 | 23456789 | f |  9 |  900 | 2015-03-13 | abcde | UAH | 9   | a0eebc99-9c0b-4ef8-bb6d-6bb9bd380a29
 (26 rows)
-
-DROP ROLE IF EXISTS testuser;
-DROP ROLE

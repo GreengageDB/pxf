@@ -1,4 +1,8 @@
 -- @description query01 for JDBC writable query
+-- start_matchsubs
+-- m/^WARNING:\s+skipping "pxf_jdbc_writable" --- cannot analyze this foreign table\s*$/
+-- s/.*//
+-- end_matchsubs
 ALTER TABLE gpdb_types_target ADD CONSTRAINT gpdb_types_target_t1_key UNIQUE (t1);
 
 INSERT INTO pxf_jdbc_writable SELECT * FROM gpdb_types;

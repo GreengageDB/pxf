@@ -1,6 +1,5 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
-import annotations.FailsWithFDW;
 import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
@@ -249,8 +248,6 @@ public class JdbcHiveTest extends BaseFeature {
         runSqlTest("features/jdbc/hive");
     }
 
-    // Fails with the error: ERROR:  PXF server error : java.io.DataInputStream cannot be cast to [B
-    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security"})
     public void jdbcHiveWrite() throws Exception {
         prepareDataForWriteTest();
@@ -276,7 +273,6 @@ public class JdbcHiveTest extends BaseFeature {
         runSqlTest("features/jdbc/two_secured_hive");
     }
 
-    @FailsWithFDW
     @Test(groups = {"features", "multiClusterSecurity"})
     public void jdbcHiveWriteToTwoSecuredServers() throws Exception {
         prepareDataForWriteTest();
@@ -306,7 +302,6 @@ public class JdbcHiveTest extends BaseFeature {
         runSqlTest("features/jdbc/secured_and_non_secured_hive");
     }
 
-    @FailsWithFDW
     @Test(groups = {"features", "multiClusterSecurity"})
     public void jdbcHiveWriteToSecureServerAndNonSecuredServer() throws Exception {
         if (hdfsNonSecure == null) return;

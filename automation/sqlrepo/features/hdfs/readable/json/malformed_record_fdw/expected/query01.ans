@@ -1,0 +1,115 @@
+-- Normalize the per-run HDFS directory and record number, not the error message.
+-- start_matchsubs
+-- m/^CONTEXT:.* of .*\/tweets-broken[.]json$/
+-- s/, (record|line) [0-9]+ of .*\/tweets-broken[.]json$/, line N of tweets-broken.json/
+-- end_matchsubs
+
+SELECT *
+FROM jsontest_malformed_record
+ORDER BY id;
+ERROR:  error while parsing json record 'Unexpected character (':' (code 58)): was expecting comma to separate Object entries
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 3, column: 21]'. invalid JSON record
+{
+      ""record"":
+        ""created_at"":""Fri Jun 07 22:45:02 +0000 2013"",
+        ""id"":343136547123646465,
+        ""id_str"":""343136547123646465"",
+        ""text"":""text2"",
+        ""source"":""\u003ca href=\""http:\/\/twitter.com\/download\/android\"" rel=\""nofollow\""\u003eTwitter for Android\u003c\/a\u003e"",
+        ""user"":{
+          ""id"":102904200,
+          ""id_str"":""102904200"",
+          ""name"":""Ardianto"",
+          ""screen_name"":""patronusdeadly"",
+          ""location"":""Bekasi-Surabaya""
+        },
+        ""entities"":{
+          ""hashtags"":[
+
+          ]
+        }
+      }"
+CONTEXT:  Foreign table jsontest_malformed_record, line N of tweets-broken.json
+
+SELECT *
+FROM jsontest_malformed_record
+WHERE id IS NULL
+ORDER BY id;
+ERROR:  error while parsing json record 'Unexpected character (':' (code 58)): was expecting comma to separate Object entries
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 3, column: 21]'. invalid JSON record
+{
+      ""record"":
+        ""created_at"":""Fri Jun 07 22:45:02 +0000 2013"",
+        ""id"":343136547123646465,
+        ""id_str"":""343136547123646465"",
+        ""text"":""text2"",
+        ""source"":""\u003ca href=\""http:\/\/twitter.com\/download\/android\"" rel=\""nofollow\""\u003eTwitter for Android\u003c\/a\u003e"",
+        ""user"":{
+          ""id"":102904200,
+          ""id_str"":""102904200"",
+          ""name"":""Ardianto"",
+          ""screen_name"":""patronusdeadly"",
+          ""location"":""Bekasi-Surabaya""
+        },
+        ""entities"":{
+          ""hashtags"":[
+
+          ]
+        }
+      }"
+CONTEXT:  Foreign table jsontest_malformed_record, line N of tweets-broken.json
+
+SELECT *
+FROM jsontest_malformed_record_filefrag
+ORDER BY id;
+ERROR:  error while parsing json record 'Unexpected character (':' (code 58)): was expecting comma to separate Object entries
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 3, column: 21]'. invalid JSON record
+{
+      ""record"":
+        ""created_at"":""Fri Jun 07 22:45:02 +0000 2013"",
+        ""id"":343136547123646465,
+        ""id_str"":""343136547123646465"",
+        ""text"":""text2"",
+        ""source"":""\u003ca href=\""http:\/\/twitter.com\/download\/android\"" rel=\""nofollow\""\u003eTwitter for Android\u003c\/a\u003e"",
+        ""user"":{
+          ""id"":102904200,
+          ""id_str"":""102904200"",
+          ""name"":""Ardianto"",
+          ""screen_name"":""patronusdeadly"",
+          ""location"":""Bekasi-Surabaya""
+        },
+        ""entities"":{
+          ""hashtags"":[
+
+          ]
+        }
+      }"
+CONTEXT:  Foreign table jsontest_malformed_record_filefrag, line N of tweets-broken.json
+
+SELECT *
+FROM jsontest_malformed_record_filefrag
+WHERE id IS NULL
+ORDER BY id;
+ERROR:  error while parsing json record 'Unexpected character (':' (code 58)): was expecting comma to separate Object entries
+ at [Source: REDACTED (`StreamReadFeature.INCLUDE_SOURCE_IN_LOCATION` disabled); line: 3, column: 21]'. invalid JSON record
+{
+      ""record"":
+        ""created_at"":""Fri Jun 07 22:45:02 +0000 2013"",
+        ""id"":343136547123646465,
+        ""id_str"":""343136547123646465"",
+        ""text"":""text2"",
+        ""source"":""\u003ca href=\""http:\/\/twitter.com\/download\/android\"" rel=\""nofollow\""\u003eTwitter for Android\u003c\/a\u003e"",
+        ""user"":{
+          ""id"":102904200,
+          ""id_str"":""102904200"",
+          ""name"":""Ardianto"",
+          ""screen_name"":""patronusdeadly"",
+          ""location"":""Bekasi-Surabaya""
+        },
+        ""entities"":{
+          ""hashtags"":[
+
+          ]
+        }
+      }"
+CONTEXT:  Foreign table jsontest_malformed_record_filefrag, line N of tweets-broken.json

@@ -1,5 +1,7 @@
 package org.greenplum.pxf.automation.features.orc;
 
+import annotations.FailsWithFDW;
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -18,6 +20,7 @@ import org.testng.annotations.Test;
 import java.util.Arrays;
 import java.util.StringJoiner;
 
+@WorksWithFDW
 @Feature("Write ORC")
 public class OrcWriteTest extends BaseFeature {
 
@@ -257,6 +260,9 @@ public class OrcWriteTest extends BaseFeature {
         runSqlTest("features/orc/write/timestamp_with_timezone_types");
     }
 
+    // PXF FDW does not send the length modifier for char(4)[] to ORC.
+    // Keep the original schema in both null-array tests to cover fixed-length character arrays.
+    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void orcWritePrimitiveArraysWithNulls() throws Exception {
         gpdbTableNamePrefix = "orc_primitive_arrays";
@@ -272,6 +278,7 @@ public class OrcWriteTest extends BaseFeature {
         runSqlTest("features/orc/write/primitive_types_array_with_nulls");
     }
 
+    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "security", "hcfs"})
     public void orcWritePrimitiveArraysWithNullElements() throws Exception {
         gpdbTableNamePrefix = "orc_primitive_arrays_null_elements";
@@ -429,7 +436,7 @@ public class OrcWriteTest extends BaseFeature {
             statementBuilder.append(getRecordCSV(i, NO_NULLS));
             statementBuilder.append((i < (numRows - 1)) ? "," : ";");
         }
-        gpdb.runQuery(statementBuilder.toString());
+        insertIntoWritableTable(statementBuilder.toString());
     }
 
     @Step("Insert data with nulls")
@@ -446,7 +453,7 @@ public class OrcWriteTest extends BaseFeature {
             statementBuilder.append(getRecordCSV(i, (i == 0) ? ALL_NULLS : isNull)); // zero row is all nulls
             statementBuilder.append((i < (numRows - 1)) ? "," : ";");
         }
-        gpdb.runQuery(statementBuilder.toString());
+        insertIntoWritableTable(statementBuilder.toString());
     }
 
     @Step("Insert data with timestamps")
@@ -462,7 +469,7 @@ public class OrcWriteTest extends BaseFeature {
             ;
             insertStatement.append(statementBuilder.toString().concat((i < (numRows - 1)) ? "," : ";"));
         }
-        gpdb.runQuery(insertStatement.toString());
+        insertIntoWritableTable(insertStatement.toString());
     }
 
     @Step("Insert array data with nulls")
@@ -491,7 +498,7 @@ public class OrcWriteTest extends BaseFeature {
                 ;
             insertStatement.append(statementBuilder.toString().concat((i < (numRows - 1)) ? "," : ";"));
         }
-        gpdb.runQuery(insertStatement.toString());
+        insertIntoWritableTable(insertStatement.toString());
     }
 
     @Step("Insert array data with null elements")
@@ -520,7 +527,11 @@ public class OrcWriteTest extends BaseFeature {
                 ;
             insertStatement.append(statementBuilder.toString().concat((i < (numRows - 1)) ? "," : ";"));
         }
-        gpdb.runQuery(insertStatement.toString());
+        insertIntoWritableTable(insertStatement.toString());
+    }
+
+    private void insertIntoWritableTable(String query) throws Exception {
+        gpdb.runQueryWithExpectedWarning(query, ".* --- cannot analyze this foreign table", true, true);
     }
 
     @Step("Insert multi-dimentional array data")

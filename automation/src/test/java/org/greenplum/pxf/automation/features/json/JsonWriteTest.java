@@ -1,9 +1,11 @@
 package org.greenplum.pxf.automation.features.json;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import org.greenplum.pxf.automation.features.BaseWritableFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
+import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.greenplum.pxf.automation.utils.system.ProtocolEnum;
 import org.greenplum.pxf.automation.utils.system.ProtocolUtils;
 import org.testng.annotations.Test;
@@ -18,6 +20,7 @@ import static org.testng.Assert.assertTrue;
 /**
  * Test class for testing writing use cases of Json profiles.
  */
+@WorksWithFDW
 @Feature("Write HDFS files in JSON format")
 public class JsonWriteTest extends BaseWritableFeature {
 
@@ -166,10 +169,8 @@ public class JsonWriteTest extends BaseWritableFeature {
         writableExTable.setEncoding("LATIN1"); // set a non-UTF8 encoding for the table
         createTable(writableExTable);
 
-        // 2. run the SQL test that inserts data as CTAS, which should fail and verifies the error message
-        // for external table with pxfwritable_export formatter (default setup for this test) the actual error
-        // will be produced by the formatter, not PXF, but for FDW or CSV wire format PXF error should show
-        runSqlTest("features/hdfs/writable/json/invalid_encoding");
+        // The EXTERNAL formatter rejects the encoding locally; in FDW, the PXF server rejects it.
+        runSqlTest("features/hdfs/writable/json/invalid_encoding" + (FDWUtils.useFDW ? "_fdw" : ""));
     }
 
     @Test(groups = {"gpdb", "security", "hcfs"})

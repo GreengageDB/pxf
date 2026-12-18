@@ -24,6 +24,10 @@
 \pset null 'NIL'
 SET bytea_output=hex;
 
+-- start_ignore
+SET gp_autostats_mode = 'none';
+-- end_ignore
+
 INSERT INTO orc_primitive_arrays_multi_bool_writable SELECT id, bool_arr FROM orc_primitive_arrays_multi_heap;
 INSERT INTO orc_primitive_arrays_multi_bytea_writable SELECT id, bytea_arr FROM orc_primitive_arrays_multi_heap;
 INSERT INTO orc_primitive_arrays_multi_int_writable SELECT id, int_arr FROM orc_primitive_arrays_multi_heap;

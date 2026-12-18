@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -8,11 +9,11 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.testng.annotations.Test;
 
 import static org.greenplum.pxf.automation.PxfTestConstant.PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE;
 
+@WorksWithFDW
 @Feature("Oracle date type map")
 public class OracleDateTypeMapTest extends BaseFeature {
     private static final String ORACLE_SOURCE_TABLE_NAME = "date_type_source_table";
@@ -34,14 +35,12 @@ public class OracleDateTypeMapTest extends BaseFeature {
 
     @Override
     protected void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            String pxfHome = cluster.getPxfHome();
-            String pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_ORACLE_SERVER_PROFILE);
-            String pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
-            cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfJdbcSiteConfPath, true, false);
-            oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
-            prepareData();
-        }
+        String pxfHome = cluster.getPxfHome();
+        String pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_ORACLE_SERVER_PROFILE);
+        String pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
+        cluster.copyFileToNodes(pxfJdbcSiteConfTemplate, pxfJdbcSiteConfPath, true, false);
+        oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
+        prepareData();
     }
 
     @Step("Prepare data")

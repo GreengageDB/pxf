@@ -1,3 +1,7 @@
 -- @description query04 for PXF test on Multi Blocked data
 
-SELECT cnt < 32768000 AS check FROM (SELECT COUNT(*) AS cnt FROM pxf_smoke_multi_blocked_data WHERE gp_segment_id = 0) AS a;
+WITH scanned AS (
+    SELECT pg_catalog.gp_execution_segment() AS segment_id
+    FROM pxf_smoke_multi_blocked_data
+)
+SELECT count(DISTINCT segment_id) > 1 AS check FROM scanned;

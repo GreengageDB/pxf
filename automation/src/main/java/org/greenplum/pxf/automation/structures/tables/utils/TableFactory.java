@@ -716,8 +716,11 @@ public abstract class TableFactory {
      * @return PXF Writable External or Foreign table
      */
     public static ExternalTable getPxfJdbcWritableTable(String name, String[] fields, String dataSourcePath, String server) {
-        String customParameter = server != null ? "SERVER=" + server : null;
-        return getPxfJdbcWritableTable(name, fields, dataSourcePath, null, null, null, customParameter);
+        ExternalTable exTable = getPxfJdbcWritableTable(name, fields, dataSourcePath, null, null, null, null);
+        if (server != null) {
+            exTable.setServer("SERVER=" + server);
+        }
+        return exTable;
     }
 
     /**
@@ -758,6 +761,46 @@ public abstract class TableFactory {
         exTable.setFormatter("pxfwritable_export");
 
         return exTable;
+    }
+
+    /**
+     * Prepares a readable PXF S3 table with an explicit profile and SQL format.
+     */
+    public static ReadableExternalTable getPxfS3ReadableTable(String name, String[] fields, String path,
+                                                              String format, String profile, String server,
+                                                              boolean setFormatter, String delimiter,
+                                                              String[] userParameters) {
+        ReadableExternalTable readableExTable = getReadableExternalOrForeignTable(name, fields, path, format);
+        readableExTable.setProfile(profile);
+        readableExTable.setServer("server=" + server);
+        if (setFormatter) {
+            readableExTable.setFormatter("pxfwritable_import");
+        }
+        if (delimiter != null)
+            readableExTable.setDelimiter(delimiter);
+        if (userParameters != null)
+            readableExTable.setUserParameters(userParameters);
+        return readableExTable;
+    }
+
+    /**
+     * Prepares a writable PXF S3 table with an explicit profile and SQL format.
+     */
+    public static WritableExternalTable getPxfS3WritableTable(String name, String[] fields, String path,
+                                                              String format, String profile, String server,
+                                                              boolean setFormatter, String delimiter,
+                                                              String[] userParameters) {
+        WritableExternalTable writableExternalTable = getWritableExternalOrForeignTable(name, fields, path, format);
+        writableExternalTable.setProfile(profile);
+        writableExternalTable.setServer("server=" + server);
+        if (setFormatter) {
+            writableExternalTable.setFormatter("pxfwritable_export");
+        }
+        if (delimiter != null)
+            writableExternalTable.setDelimiter(delimiter);
+        if (userParameters != null)
+            writableExternalTable.setUserParameters(userParameters);
+        return writableExternalTable;
     }
 
     // ============ FDW Adapter ============

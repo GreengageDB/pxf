@@ -2,7 +2,6 @@ package org.greenplum.pxf.automation.features.jdbc;
 
 import java.io.File;
 
-import annotations.FailsWithFDW;
 import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
@@ -470,22 +469,16 @@ public class JdbcTest extends BaseFeature {
         runSqlTest("features/jdbc/session_params");
     }
 
-    @FailsWithFDW
-    // All the Writable Tests are failing with this Error:
-    // ERROR:  PXF server error : class java.io.DataInputStream cannot be cast to class
-    // [B (java.io.DataInputStream and [B are in module java.base of loader 'bootstrap')
     @Test(groups = {"features", "jdbc"})
     public void jdbcWritableTable() throws Exception {
         runSqlTest("features/jdbc/writable");
     }
 
-    @FailsWithFDW
     @Test(groups = {"features", "jdbc"})
     public void jdbcWritableTableNoBatch() throws Exception {
         runSqlTest("features/jdbc/writable_nobatch");
     }
 
-    @FailsWithFDW
     @Test(groups = {"features", "jdbc"})
     public void jdbcWritableTablePool() throws Exception {
         runSqlTest("features/jdbc/writable_pool");

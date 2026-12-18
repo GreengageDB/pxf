@@ -1,5 +1,7 @@
 package org.greenplum.pxf.automation.features.jdbc;
 
+import annotations.WorksWithFDW;
+import io.qameta.allure.Allure;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -12,15 +14,18 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.junit.Assert;
+import org.postgresql.util.PSQLException;
 import org.testng.annotations.Test;
 
+import java.sql.Connection;
+import java.sql.Statement;
 import java.util.List;
 
 import static org.greenplum.pxf.automation.PxfTestConstant.*;
 import static org.greenplum.pxf.automation.PxfTestUtil.getCmdResult;
 
+@WorksWithFDW
 @Feature("JDBC back pressure")
 public class JdbcBackPressureTest extends BaseFeature {
     private static final String PXF_SERVER_PROFILE = "backpressure";
@@ -73,21 +78,19 @@ public class JdbcBackPressureTest extends BaseFeature {
 
     @Override
     public void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            String pxfHome = cluster.getPxfHome();
-            pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_SERVER_PROFILE);
-            pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
-            pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
-            pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
-            if (cluster instanceof MultiNodeCluster) {
-                pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
-            }
-            restartCommand = pxfHome + "/bin/pxf restart";
-            cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
-            oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
-            prepareData();
-            restartWithChangeLogLevel("trace");
+        String pxfHome = cluster.getPxfHome();
+        pxfJdbcSiteConfPath = String.format(PXF_JDBC_SITE_CONF_FILE_PATH_TEMPLATE, pxfHome, PXF_SERVER_PROFILE);
+        pxfJdbcSiteConfFile = pxfJdbcSiteConfPath + "/" + PXF_JDBC_SITE_CONF_FILE_NAME;
+        pxfJdbcSiteConfTemplate = pxfHome + "/" + PXF_JDBC_SITE_CONF_TEMPLATE_RELATIVE_PATH;
+        pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
+        if (cluster instanceof MultiNodeCluster) {
+            pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
         }
+        restartCommand = pxfHome + "/bin/pxf restart";
+        cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
+        oracle = (Oracle) SystemManagerImpl.getInstance().getSystemObject("oracle");
+        prepareData();
+        restartWithChangeLogLevel("trace");
     }
 
     @Override
@@ -96,9 +99,7 @@ public class JdbcBackPressureTest extends BaseFeature {
 
     @Override
     public void afterClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            restartWithChangeLogLevel("info");
-        }
+        restartWithChangeLogLevel("info");
     }
 
     @Step("Prepare data")
@@ -113,8 +114,6 @@ public class JdbcBackPressureTest extends BaseFeature {
         createGpdbWritableTable("jdbc_bp_write_pool_size_1", "POOL_SIZE=1,BATCH_SIZE=20000");
         // External writable table to run query when POOL_SIZE = 10
         createGpdbWritableTable("jdbc_bp_write_pool_size_10", "POOL_SIZE=10,BATCH_SIZE=3000");
-        // External writable table to run query when BATCH_TIMEOUT = 2 seconds
-        createGpdbWritableTable("jdbc_bp_write_batch_timeout_error", "POOL_SIZE=1,BATCH_SIZE=500000,BATCH_TIMEOUT=2");
         // External writable table to run query when BATCH_TIMEOUT = 120 seconds
         createGpdbWritableTable("jdbc_bp_write_batch_timeout_success", "POOL_SIZE=1,BATCH_SIZE=200000,BATCH_TIMEOUT=120");
     }
@@ -136,15 +135,19 @@ public class JdbcBackPressureTest extends BaseFeature {
 
     @Step("Create GPDB writable table")
     private void createGpdbWritableTable(String tableName, String customParams) throws Exception {
+        gpdb.createTableAndVerify(newGpdbWritableTable(tableName, oracleTargetTable, customParams));
+    }
+
+    private ExternalTable newGpdbWritableTable(String tableName, Table target, String customParams) {
         ExternalTable gpdbWritableTable = TableFactory.getPxfWritableCustomTable(
                 tableName,
                 GPDB_SOURCE_TABLE_FIELDS,
-                oracleTargetTable.getSchema() + "." + oracleTargetTable.getName());
+                target.getFullName());
         gpdbWritableTable.setProfile("jdbc");
         gpdbWritableTable.setServer("SERVER=" + PXF_SERVER_PROFILE);
         gpdbWritableTable.setUserParameters(customParams.split(","));
         gpdbWritableTable.setDistributionFields(new String[]{"id1"});
-        gpdb.createTableAndVerify(gpdbWritableTable);
+        return gpdbWritableTable;
     }
 
     @Test(groups = {"features", "jdbc"}, description = "Check that jdbc.pool.property.maximumPoolSize = 1 is enough for success query")
@@ -204,7 +207,57 @@ public class JdbcBackPressureTest extends BaseFeature {
     @Test(groups = {"features", "jdbc"}, description = "Check parameter BATCH_TIMEOUT when query finished with error")
     public void checkBatchTimeoutError() throws Exception {
         copyJdbcConfFile(pxfJdbcSiteConfTemplate);
-        runSqlTest("features/jdbc/backpressure/batch-timeout/error");
+        Table target = new Table("oracle_batch_timeout_target", ORACLE_TARGET_TABLE_FIELDS);
+        target.setSchema("system");
+        ExternalTable writable = newGpdbWritableTable("jdbc_bp_write_batch_timeout_error", target,
+                "POOL_SIZE=1,BATCH_SIZE=100,BATCH_TIMEOUT=2");
+        oracle.createTableAndVerify(target);
+        try {
+            gpdb.createTableAndVerify(writable);
+            try (Connection lockSession = oracle.openConnection(); Statement lock = lockSession.createStatement()) {
+                lockSession.setAutoCommit(false);
+                lock.execute("LOCK TABLE " + target.getFullName() + " IN EXCLUSIVE MODE NOWAIT");
+                try {
+                    checkLockedBatchTimesOut(writable);
+                } finally {
+                    lockSession.rollback();
+                }
+            }
+        } finally {
+            try {
+                gpdb.dropTable(writable, false);
+            } finally {
+                oracle.runQuery("DROP TABLE " + target.getFullName() + " PURGE");
+            }
+        }
+    }
+
+    private void checkLockedBatchTimesOut(ExternalTable writable) throws Exception {
+        cleanPxfLog();
+        PSQLException insertError = null;
+        boolean batchTimedOut = false;
+        // Bound the wait even if the JDBC batch timer is broken and Oracle never releases the insert.
+        gpdb.runQuery("SET statement_timeout = '15s'");
+        try {
+            // One row is flushed at close, after the request body has been sent.
+            gpdb.runQuery("INSERT INTO " + writable.getFullName() + " VALUES (1, 1, 'timeout', now())");
+        } catch (PSQLException e) {
+            insertError = e;
+            Allure.attachment("INSERT error", e.toString());
+        } finally {
+            gpdb.runQuery("RESET statement_timeout");
+            for (Node pxfNode : pxfNodes) {
+                copyPxfLog(pxfNode);
+                saveLogs("checkBatchTimeoutError", pxfNode.getHost());
+                String count = getCmdResult(cluster, "grep -c 'TimeoutFixedThreadPoolExecutor.*has timed out after 2 SECONDS' "
+                        + PXF_TEMP_LOG_FILE + " || test $? -eq 1");
+                batchTimedOut |= Integer.parseInt(count) > 0;
+            }
+        }
+        Assert.assertNotNull("INSERT into the locked Oracle table unexpectedly succeeded", insertError);
+        Assert.assertNotEquals("INSERT was canceled instead of returning a PXF error",
+                "57014", insertError.getSQLState());
+        Assert.assertTrue("Expected a JDBC batch timeout in the PXF segment logs", batchTimedOut);
     }
 
     @Test(groups = {"features", "jdbc"}, description = "Check parameter BATCH_TIMEOUT when query finished with success")
