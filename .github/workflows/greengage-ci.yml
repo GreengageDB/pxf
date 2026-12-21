@@ -20,13 +20,15 @@ env:
     [
       { "version": "6", "target_os": "ubuntu", "target_os_version": "22.04", "release": "prod" },
       { "version": "6", "target_os": "ubuntu", "target_os_version": "24.04", "release": "prod" },
-      { "version": "7", "target_os": "ubuntu", "target_os_version": "22.04", "release": "prod" }
+      { "version": "7", "target_os": "ubuntu", "target_os_version": "22.04", "release": "prod" },
+      { "version": "7", "target_os": "ubuntu", "target_os_version": "24.04", "release": "prod" }
     ]
   MATRIX_BUILDS_NIGHTLY: |
     [
       { "version": "6", "target_os": "ubuntu", "target_os_version": "22.04", "release": "devel", "skip_package": "true" },
       { "version": "6", "target_os": "ubuntu", "target_os_version": "24.04", "release": "devel", "skip_package": "true" },
-      { "version": "7", "target_os": "ubuntu", "target_os_version": "22.04", "release": "devel", "skip_package": "true" }
+      { "version": "7", "target_os": "ubuntu", "target_os_version": "22.04", "release": "devel", "skip_package": "true" },
+      { "version": "7", "target_os": "ubuntu", "target_os_version": "24.04", "release": "devel", "skip_package": "true" }
     ]
   MATRIX_TESTS: |
     [
