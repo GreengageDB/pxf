@@ -1,0 +1,18 @@
+-- @description query01 for Hive ORC complex data set
+SELECT * FROM pxf_hive_orc_complex_data ORDER BY col1;
+ col1 |                                                                                                     col2                                                                                                     |              col3
+------+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------+---------------------------------
+    1 | [{"name":"n1","value":"v1","object_list":[{"name":"o1","attributes":{"k1":"a1"}}]}]                                                                                                                          | {"props":{"k1":1},"id":10}
+    2 | [{"name":"n2","value":"v2","object_list":[{"name":"o2","attributes":{"k2":"b2"}},{"name":"o3","attributes":{"k3":"c3"}}]},{"name":"n3","value":"v3","object_list":[{"name":"o4","attributes":{"k4":"d4"}}]}] | {"props":{"k2":2},"id":20}
+    3 | [{"name":"n4","value":null,"object_list":[{"name":"o5","attributes":{"k5":null}}]}]                                                                                                                          | {"props":{"k3":null},"id":null}
+    4 |                                                                                                                                                                                                              |
+(4 rows)
+
+-- col2 is not projected
+SELECT col1, col3 FROM pxf_hive_orc_complex_data WHERE col1 = 2;
+ col1 |            col3
+------+----------------------------
+    2 | {"props":{"k2":2},"id":20}
+(1 row)
+
+
