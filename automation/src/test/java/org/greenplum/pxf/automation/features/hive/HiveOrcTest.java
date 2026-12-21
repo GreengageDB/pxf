@@ -37,12 +37,25 @@ public class HiveOrcTest extends HiveBaseTest {
             "col2 text",
     };
 
+    private static final String[] HIVE_ORC_COMPLEX_DATA_COLS = {
+            "col1 int",
+            "col2 array<struct<name:string,value:string,object_list:array<struct<name:string,attributes:map<string,string>>>>>",
+            "col3 struct<props:map<string,int>,id:int>",
+    };
+
+    private static final String[] PXF_ORC_COMPLEX_DATA_COLS = {
+            "col1 int",
+            "col2 text",
+            "col3 text"
+    };
+
     private HiveTable hiveOrcSmallDataTable;
     private HiveTable hiveOrcTypesTable;
     private HiveTable hiveOrcPartitionedTable;
     private HiveTable hiveOrcCollectionTable;
     private HiveTable hiveBinaryOrcDataTable;
     private HiveTable hiveOrcLargeDataTable;
+    private HiveTable hiveOrcComplexDataTable;
 
     @Override
     @Step("Create external table")
@@ -182,6 +195,27 @@ public class HiveOrcTest extends HiveBaseTest {
         String destPath = hdfs.getWorkingDirectory() + "/" + fileName;
         hdfs.copyFromLocal(largeOrcDataFile, destPath);
         hive.loadData(hiveOrcLargeDataTable, destPath, false);
+    }
+
+    @Step("Prepare ORC complex data")
+    private void prepareOrcComplexData() throws Exception {
+        hiveOrcComplexDataTable = new HiveTable("hive_orc_complex_data", HIVE_ORC_COMPLEX_DATA_COLS);
+        hiveOrcComplexDataTable.setStoredAs(ORC);
+        hive.createTableAndVerify(hiveOrcComplexDataTable);
+        hive.runQuery("INSERT INTO " + hiveOrcComplexDataTable.getName() + " SELECT 1, " +
+                "array(named_struct('name', 'n1', 'value', 'v1', 'object_list', array(named_struct('name', 'o1', 'attributes', map('k1', 'a1'))))), " +
+                "named_struct('props', map('k1', 1), 'id', 10)");
+        hive.runQuery("INSERT INTO " + hiveOrcComplexDataTable.getName() + " SELECT 2, " +
+                "array(named_struct('name', 'n2', 'value', 'v2', 'object_list', " +
+                "array(named_struct('name', 'o2', 'attributes', map('k2', 'b2')), " +
+                "named_struct('name', 'o3', 'attributes', map('k3', 'c3')))), " +
+                "named_struct('name', 'n3', 'value', 'v3', 'object_list', " +
+                "array(named_struct('name', 'o4', 'attributes', map('k4', 'd4'))))), " +
+                "named_struct('props', map('k2', 2), 'id', 20)");
+        hive.runQuery("INSERT INTO " + hiveOrcComplexDataTable.getName() + " SELECT 3, " +
+                "array(named_struct('name', 'n4', 'value', CAST(NULL AS STRING), 'object_list', array(named_struct('name', 'o5', 'attributes', map('k5', CAST(NULL AS STRING)))))), " +
+                "named_struct('props', map('k3', CAST(NULL AS INT)), 'id', CAST(NULL AS INT))");
+        hive.runQuery("INSERT INTO " + hiveOrcComplexDataTable.getName() + " (col1) VALUES (4)");
     }
 
     /**
@@ -470,6 +504,13 @@ public class HiveOrcTest extends HiveBaseTest {
         prepareOrcLargeData(8192);
         createExternalTable("pxf_hive_orc_large_data", PXF_ORC_LARGE_DATA_COLS, hiveOrcLargeDataTable);
         runSqlTest("features/hive/orc_large_data");
+    }
+
+    @Test(groups = {"hive", "features", "gpdb"})
+    public void hiveOrcComplexData() throws Exception {
+        prepareOrcComplexData();
+        createExternalTable("pxf_hive_orc_complex_data", PXF_ORC_COMPLEX_DATA_COLS, hiveOrcComplexDataTable);
+        runSqlTest("features/hive/orc_complex_data");
     }
 
 }

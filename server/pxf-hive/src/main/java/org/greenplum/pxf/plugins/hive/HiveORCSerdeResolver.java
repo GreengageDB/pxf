@@ -24,6 +24,8 @@ import org.apache.commons.logging.LogFactory;
 import org.apache.hadoop.hive.serde.serdeConstants;
 import org.greenplum.pxf.api.utilities.ColumnDescriptor;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Properties;
 
 import static org.apache.hadoop.hive.metastore.api.hive_metastoreConstants.META_TABLE_COLUMN_TYPES;
@@ -44,9 +46,7 @@ public class HiveORCSerdeResolver extends HiveResolver {
         Properties properties = super.getSerdeProperties();
         StringBuilder columnNames = new StringBuilder(numberOfDataColumns * 2); // column + delimiter
         StringBuilder columnTypes = new StringBuilder(numberOfDataColumns * 2); // column + delimiter
-        String[] cols = properties.getProperty(META_TABLE_COLUMN_TYPES).split(":");
-        String[] hiveColTypes = new String[cols.length];
-        parseColTypes(cols, hiveColTypes);
+        List<String> hiveColTypes = parseColTypes(properties.getProperty(META_TABLE_COLUMN_TYPES));
 
         String delim = ",";
         for (int j = 0; j < context.getTupleDescription().size(); j++) {
@@ -57,8 +57,8 @@ public class HiveORCSerdeResolver extends HiveResolver {
             String columnName = column.columnName();
             String columnType = hiveUtilities.toCompatibleHiveType(column.getDataType(), column.columnTypeModifiers());
             //Complex Types will have a mismatch between Hive and Gpdb type
-            if (!columnType.equals(hiveColTypes[i])) {
-                columnType = hiveColTypes[i];
+            if (!columnType.equals(hiveColTypes.get(i))) {
+                columnType = hiveColTypes.get(i);
             }
             if (columnNames.length() > 0) {
                 columnNames.append(delim);
@@ -72,25 +72,28 @@ public class HiveORCSerdeResolver extends HiveResolver {
         return properties;
     }
 
-    private void parseColTypes(String[] cols, String[] output) {
-        int i = 0;
-        StringBuilder structTypeBuilder = new StringBuilder();
-        boolean inStruct = false;
-        for (String str : cols) {
-            if (str.contains("struct")) {
-                structTypeBuilder = new StringBuilder();
-                inStruct = true;
-                structTypeBuilder.append(str);
-            } else if (inStruct) {
-                structTypeBuilder.append(':');
-                structTypeBuilder.append(str);
-                if (str.contains(">")) {
-                    inStruct = false;
-                    output[i++] = structTypeBuilder.toString();
-                }
-            } else {
-                output[i++] = str;
+    /**
+     * Splits the list of Hive column types.
+     * For example, int:array<struct<name:string,value:string,object_list:array<struct<name:string,attributes:map<string,string>>>>>
+     *   types[0] = int
+     *   types[1] = array<struct<name:string,value:string,object_list:array<struct<name:string,attributes:map<string,string>>>>>
+     */
+    private List<String> parseColTypes(String colTypes) {
+        List<String> types = new ArrayList<>();
+        int depth = 0;
+        int start = 0;
+        for (int i = 0; i < colTypes.length(); i++) {
+            char c = colTypes.charAt(i);
+            if (c == '<') {
+                depth++;
+            } else if (c == '>') {
+                depth--;
+            } else if (c == ':' && depth == 0) {
+                types.add(colTypes.substring(start, i));
+                start = i + 1;
             }
         }
+        types.add(colTypes.substring(start));
+        return types;
     }
 }
