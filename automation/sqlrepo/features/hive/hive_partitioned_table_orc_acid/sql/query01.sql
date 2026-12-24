@@ -9,6 +9,9 @@
 -- m/DETAIL/
 -- s/DETAIL/CONTEXT/
 --
+-- m/^CONTEXT:.*pxf_hive_partitioned_table_acid, (resource|file) hive_partitioned_table_acid/
+-- s/, (resource|file) hive_partitioned_table_acid$//
+--
 -- end_matchsubs
 
 SELECT * FROM pxf_hive_partitioned_table_acid ORDER BY fmt, t1;

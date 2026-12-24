@@ -12,8 +12,8 @@
 -- m/   description   .*/
 -- s/description   .*/description   DESCRIPTION/
 --
--- m/PXF doesn't support HIVE views/
--- s/PXF doesn't support HIVE views/Hive views are not supported by GPDB/
+-- m/Hive views are not supported by GPDB/
+-- s/Hive views are not supported by GPDB/PXF doesn't support HIVE views/
 --
 -- m/DETAIL/
 -- s/DETAIL/GP_IGNORE: DETAIL/

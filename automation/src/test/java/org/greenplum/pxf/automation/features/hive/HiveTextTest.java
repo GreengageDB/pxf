@@ -123,7 +123,6 @@ public class HiveTextTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
-    @SkipForFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void mismatchedTypes() throws Exception {
 
@@ -400,7 +399,6 @@ public class HiveTextTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
-    @SkipForFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void filterBetweenPartitions() throws Exception {
 
