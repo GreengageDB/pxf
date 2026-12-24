@@ -36,6 +36,7 @@ import org.greenplum.pxf.plugins.hdfs.utilities.RecordkeyAdapter;
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
+import java.nio.ByteBuffer;
 import java.util.LinkedList;
 import java.util.List;
 import java.util.Objects;
@@ -193,7 +194,7 @@ public class WritableResolver extends BasePlugin implements Resolver {
              * and add to OneRow.key
              */
             if (colIdx == recordkeyIndex) {
-                key = recordkeyAdapter.convertKeyValue(record.get(colIdx).val);
+                key = recordkeyAdapter.convertKeyValue(convertToWritable(record.get(colIdx)));
                 colIdx++;
             }
 
@@ -207,15 +208,29 @@ public class WritableResolver extends BasePlugin implements Resolver {
                 Object value = field.get(userObject);
                 int length = Array.getLength(value);
                 for (int j = 0; j < length; j++, colIdx++) {
-                    Array.set(value, j, record.get(colIdx).val);
+                    Array.set(value, j, convertToWritable(record.get(colIdx)));
                 }
             } else {
-                field.set(userObject, record.get(colIdx).val);
+                field.set(userObject, convertToWritable(record.get(colIdx)));
                 colIdx++;
             }
         }
 
         return new OneRow(key, userObject);
+    }
+
+    private Object convertToWritable(OneField field) {
+        switch (DataType.get(field.type)) {
+            case BYTEA:
+                if (field.val instanceof ByteBuffer buffer) {
+                    byte[] bytes = new byte[buffer.remaining()];
+                    buffer.get(bytes);
+                    return bytes;
+                }
+                return field.val;
+            default:
+                return field.val;
+        }
     }
 
     /*
