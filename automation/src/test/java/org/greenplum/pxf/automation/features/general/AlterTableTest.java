@@ -1,6 +1,5 @@
 package org.greenplum.pxf.automation.features.general;
 
-import annotations.FailsWithFDW;
 import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
