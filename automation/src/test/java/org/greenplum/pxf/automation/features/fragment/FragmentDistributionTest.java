@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.fragment;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.components.cluster.MultiNodeCluster;
@@ -12,7 +13,6 @@ import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.pxf.ReadableExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
-import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.testng.annotations.Test;
 
 import java.util.List;
@@ -22,6 +22,7 @@ import static org.greenplum.pxf.automation.PxfTestConstant.PXF_LOG_RELATIVE_PATH
 import static org.greenplum.pxf.automation.PxfTestUtil.getCmdResult;
 import static org.junit.Assert.assertEquals;
 
+@WorksWithFDW
 @Feature("Fragment distribution in HDFS")
 public class FragmentDistributionTest extends BaseFeature {
     private static final String PG_SOURCE_TABLE_NAME = "pg_fd_source_table";
@@ -61,29 +62,26 @@ public class FragmentDistributionTest extends BaseFeature {
 
     @Override
     protected void beforeClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            String pxfHome = cluster.getPxfHome();
-            restartCommand = pxfHome + "/bin/pxf restart";
-            if (cluster instanceof MultiNodeCluster) {
-                pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
-            }
-            pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
-            hdfsPathWith2Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_2/";
-            hdfsPathWith6Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_6/";
-            hdfsPathWith8Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_8/";
-            hdfsPathWith12Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_12/";
-            prepareData();
-            changeLogLevel("debug");
-            cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
+        String pxfHome = cluster.getPxfHome();
+        restartCommand = pxfHome + "/bin/pxf restart";
+        if (cluster instanceof MultiNodeCluster) {
+            pxfNodes = ((MultiNodeCluster) cluster).getNode(SegmentNode.class, PhdCluster.EnumClusterServices.pxf);
         }
+        pxfLogFile = pxfHome + "/" + PXF_LOG_RELATIVE_PATH;
+        hdfsPathWith2Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_2/";
+        hdfsPathWith6Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_6/";
+        hdfsPathWith8Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_8/";
+        hdfsPathWith12Files = hdfs.getWorkingDirectory() + "/text_fragment_distribution_12/";
+        prepareData();
+        changeLogLevel("debug");
+        cluster.runCommand("mkdir -p " + PXF_TEMP_LOG_PATH);
     }
 
     @Override
     public void afterClass() throws Exception {
-        if (!FDWUtils.useFDW) {
-            changeLogLevel("info");
-        }
+        changeLogLevel("info");
     }
+
     @Step("Prepare data")
     protected void prepareData() throws Exception {
         preparePgSourceTable();
@@ -155,8 +153,9 @@ public class FragmentDistributionTest extends BaseFeature {
 
     @Step("Create GPDB readable JDBC table with correct active-segment distribution policy")
     private void createGpdbReadableJdbcTableWithActiveSegmentDistribution() throws Exception {
-        String customProperties = "FRAGMENT_DISTRIBUTION_POLICY=active-segment&ACTIVE_SEGMENT_COUNT=2";
+        String customProperties = "FRAGMENT_DISTRIBUTION_POLICY=active-segment";
         ExternalTable gpdbReadablePgTable = createJdbcExtPartitionTable(JDBC_ACTIVE_SEGMENT_EXT_TABLE_NAME, customProperties);
+        gpdbReadablePgTable.addUserParameter("ACTIVE_SEGMENT_COUNT=2");
         gpdb.createTableAndVerify(gpdbReadablePgTable);
     }
 

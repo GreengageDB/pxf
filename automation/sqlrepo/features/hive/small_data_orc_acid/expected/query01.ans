@@ -9,6 +9,9 @@
 -- m/DETAIL/
 -- s/DETAIL/CONTEXT/
 --
+-- m/^CONTEXT:.*pxf_hive_small_data_orc_acid, (resource|file) hive_small_data_orc_acid/
+-- s/, (resource|file) hive_small_data_orc_acid$//
+--
 -- end_matchsubs
 
 SELECT * from pxf_hive_small_data_orc_acid ORDER BY t1;

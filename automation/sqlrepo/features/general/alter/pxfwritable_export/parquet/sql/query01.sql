@@ -1,4 +1,9 @@
 -- @description query01 test altering table, dropping columns during write
+-- start_matchsubs
+-- m/^WARNING:\s+skipping "pxf_alter_write_parquet_table" --- cannot analyze this foreign table\s*$/
+-- s/.*//
+-- end_matchsubs
+
 
 -- Insert all columns
 INSERT INTO pxf_alter_write_parquet_table

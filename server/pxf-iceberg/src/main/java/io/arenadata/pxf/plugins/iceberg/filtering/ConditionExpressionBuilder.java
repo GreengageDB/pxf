@@ -28,8 +28,8 @@ public class ConditionExpressionBuilder extends AbstractExpressionBuilder {
     @Override
     protected Expression buildAfterValidation(ExpressionData data) {
         return operators.get(getOperator()).apply(
-            data.getColumnName(),
-            getIcebergConverter(data.getGreengageType(), data.getIcebergType()).convertFromGreengageToIceberg(data.getScalarOperandValue())
+                data.getColumnName(),
+                getIcebergConverter(data.getGreengageType(), data.getIcebergType()).convertFromGreengageForPushdown(data.getScalarOperandValue())
         );
     }
 }

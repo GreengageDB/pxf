@@ -3,7 +3,7 @@ set -e
 # --- Declarations ---
 export GROUP=${1:-$GROUP}     # Required. Checking below
 export USE_FDW=${2:-$USE_FDW} # use `external-table` if not defined
-export USE_SSL=${3:-$USE_SSL} # used in compose.sh
+export USE_SSL=${3:-$USE_SSL} # used in compose.sh and tests
 
 export PROFILE=${PROFILE:-$GROUP} # docker compose profile same as group if not defined
 export PROJECT=${PROJECT:-pxf-it} # docker compose project default name 'pxf-it'
@@ -76,8 +76,8 @@ bash "$SCRIPT_DIR"/compose.sh down # try down before up. must be clear run
 bash "$SCRIPT_DIR"/compose.sh up
 
 set +e
-[ -n "$DEBUG" ] && echo "Run '$DOCKER_COMPOSE exec \"$TEST_SERVICE\" sudo -H -u gpadmin bash -l -c \"make -C \$TEST_HOME GROUP=$GROUP USE_FDW=$USE_FDW\"'" | tee -a "$DEBUG_DIR/compose_before_down.log" || true
-$DOCKER_COMPOSE exec "$TEST_SERVICE" sudo -H -u gpadmin bash -l -c "make -C \$TEST_HOME GROUP=$GROUP USE_FDW=$USE_FDW"
+[ -n "$DEBUG" ] && echo "Run '$DOCKER_COMPOSE exec \"$TEST_SERVICE\" sudo -H -u gpadmin bash -l -c \"make -C \$TEST_HOME GROUP=$GROUP USE_FDW=$USE_FDW USE_SSL=$USE_SSL\"'" | tee -a "$DEBUG_DIR/compose_before_down.log" || true
+$DOCKER_COMPOSE exec "$TEST_SERVICE" sudo -H -u gpadmin bash -l -c "make -C \$TEST_HOME GROUP=$GROUP USE_FDW=$USE_FDW USE_SSL=$USE_SSL"
 check_test_result $? "${GROUP^^}" "$TYPE"
 start_copy_artifacts "${GROUP,,}" "${TYPE,,}"
 

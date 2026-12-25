@@ -1,5 +1,7 @@
 package org.greenplum.pxf.automation.features.hive;
 
+import annotations.SkipForFDW;
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
@@ -15,6 +17,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+@WorksWithFDW
 @Feature("Hive text")
 public class HiveTextTest extends HiveBaseTest {
 
@@ -256,6 +259,7 @@ public class HiveTextTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @SkipForFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void partitionFilterPushDown() throws Exception {
 

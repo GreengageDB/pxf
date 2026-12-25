@@ -1,0 +1,5 @@
+-- @description Reject writes to a JSON foreign table with a non-UTF8 encoding
+
+INSERT INTO pxf_invalid_encoding_json_write SELECT * FROM gpdb_primitive_types;
+ERROR:  PXF server error : Effective data encoding ISO-8859-1 is not UTF8 and is not supported.
+Check the PXF logs located in the 'logs-dir' directory on host 'mdw' or 'set client_min_messages=LOG' for additional details.

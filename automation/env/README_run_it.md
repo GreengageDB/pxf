@@ -21,6 +21,13 @@ docker compose up -d
 ```
 Wait until all containers started and their status is healthy.
 
+If you edit the tests after startup, run `PROJECT=env bash sync_it.sh` to
+update the files without rebuilding the image. This assumes the default
+Compose project name for this directory (`env`); use the actual project name
+if it differs. The sync does not run any tests. Run one of the commands below
+after it completes. See [the local workflow](README.md#rerun-updated-tests-on-running-environment)
+for details and SSL usage.
+
 It is possible to run a specific test, all tests from a specific class or group.
 
 Start all tests from the specific class:

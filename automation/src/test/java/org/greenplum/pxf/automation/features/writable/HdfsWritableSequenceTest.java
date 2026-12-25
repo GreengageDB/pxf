@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.writable;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.apache.commons.lang.StringUtils;
@@ -31,6 +32,7 @@ import static java.lang.Thread.sleep;
 /**
  * Collection of Test cases for PXF ability to write SequenceFile.
  */
+@WorksWithFDW
 @Feature("Write SequenceFile")
 public class HdfsWritableSequenceTest extends BaseWritableFeature {
 

@@ -2,6 +2,7 @@ package org.greenplum.pxf.automation.features.reader;
 
 import java.util.List;
 
+import annotations.WorksWithFDW;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
 import org.testng.annotations.Test;
@@ -23,6 +24,7 @@ import org.greenplum.pxf.automation.features.BaseFeature;
  * their values are generated online (the tables column type and list is
  * statically defined)
  */
+@WorksWithFDW
 public class MultiBlockTest extends BaseFeature {
     private List<Table> testTables;
 

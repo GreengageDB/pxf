@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.hive;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
@@ -210,6 +211,7 @@ public class HiveRcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @WorksWithFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void columnSubsetOfHiveSchema() throws Exception {
 
@@ -226,6 +228,7 @@ public class HiveRcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @WorksWithFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void columnSubsetOfPartitionedHiveSchema() throws Exception {
 
@@ -292,6 +295,7 @@ public class HiveRcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @WorksWithFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void severalRcPartitions() throws Exception {
 
@@ -316,6 +320,7 @@ public class HiveRcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @WorksWithFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void severalPartitionsDefaultSerde() throws Exception {
 
@@ -339,6 +344,7 @@ public class HiveRcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @WorksWithFDW
     @Test(enabled = false, groups = {"hive", "features", "gpdb", "security"})
     public void filterBetweenPartitionsInFragmenter() throws Exception {
 
@@ -393,6 +399,7 @@ public class HiveRcTest extends HiveBaseTest {
      *
      * @throws Exception if test fails to run
      */
+    @WorksWithFDW
     @Test(groups = {"hive", "features", "gpdb", "security"})
     public void filterNoPartitions() throws Exception {
 

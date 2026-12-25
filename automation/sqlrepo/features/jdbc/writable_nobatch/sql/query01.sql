@@ -1,4 +1,8 @@
 -- @description query for JDBC writable query
+-- start_matchsubs
+-- m/^WARNING:\s+skipping "pxf_jdbc_writable_nobatch" --- cannot analyze this foreign table\s*$/
+-- s/.*//
+-- end_matchsubs
 ALTER TABLE gpdb_types_nobatch_target ADD CONSTRAINT gpdb_types_nobatch_target_t1_key UNIQUE (t1);
 
 INSERT INTO pxf_jdbc_writable_nobatch SELECT t1, t2, num1 FROM gpdb_types;

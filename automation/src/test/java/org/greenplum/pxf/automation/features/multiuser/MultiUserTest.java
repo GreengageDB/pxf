@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.multiuser;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.components.gpdb.Gpdb;
@@ -7,10 +8,12 @@ import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.basic.Table;
 import org.greenplum.pxf.automation.structures.tables.pxf.ExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
+import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.testng.annotations.Test;
 
 import java.io.File;
 
+@WorksWithFDW
 @Feature("Multiple users")
 public class MultiUserTest extends BaseFeature {
 
@@ -40,6 +43,17 @@ public class MultiUserTest extends BaseFeature {
     @Override
     protected void beforeClass() throws Exception {
         prepareData();
+    }
+
+    @Override
+    protected void beforeMethod() throws Exception {
+        dropTestUser();
+        createTestUser();
+    }
+
+    @Override
+    protected void afterMethod() throws Exception {
+        dropTestUser();
     }
 
     @Step("Prepare data")
@@ -91,6 +105,20 @@ public class MultiUserTest extends BaseFeature {
         pxfJdbcReadableOverrideDDL.setHost(pxfHost);
         pxfJdbcReadableOverrideDDL.setPort(pxfPort);
         gpdb.createTableAndVerify(pxfJdbcReadableOverrideDDL);
+    }
+
+    private void dropTestUser() throws Exception {
+        if (FDWUtils.useFDW) {
+            gpdb.runQuery("DROP USER MAPPING IF EXISTS FOR testuser SERVER database_jdbc", true, false);
+        }
+        gpdb.runQuery("DROP ROLE IF EXISTS testuser", true, false);
+    }
+
+    private void createTestUser() throws Exception {
+        gpdb.runQuery("CREATE ROLE testuser LOGIN", true, false);
+        if (FDWUtils.useFDW) {
+            gpdb.runQuery("CREATE USER MAPPING FOR testuser SERVER database_jdbc");
+        }
     }
 
     @Test(groups = {"features", "gpdb", "security"})

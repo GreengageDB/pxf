@@ -18,8 +18,8 @@
 -- m/DETAIL/
 -- s/DETAIL/CONTEXT/
 --
--- m/pxf:\/\/(.*)\/pxf_automation_data/
--- s/pxf:\/\/.*\/pxf_automation_data.*PROFILE=s3:csv.*/pxf:\/\/pxf_automation_data\/s3select\/sample.csv?PROFILE=s3:csv&FILE_HEADER=USE&S3_SELECT=ON&server=s3/
+-- m/^CONTEXT:  External table s3select_csv_use_headers_with_wrong_col_names, .*/
+-- s/pxf:\/\/(pxf-s3-select\/s3select_csv_use_headers_with_wrong_col_names\/sample\.csv)\?PROFILE=s3:csv&FILE_HEADER=USE&S3_SELECT=ON&server=s3$/$1/
 --
 -- m/CONTEXT:.*line.*/
 -- s/line \d* of //g

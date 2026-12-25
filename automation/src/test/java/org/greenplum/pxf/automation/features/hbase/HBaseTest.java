@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.hbase;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.components.hbase.HBase;
@@ -8,6 +9,7 @@ import org.greenplum.pxf.automation.structures.tables.hbase.LookupTable;
 import org.greenplum.pxf.automation.structures.tables.pxf.ReadableExternalTable;
 import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
 import org.greenplum.pxf.automation.utils.exception.ExceptionUtils;
+import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.greenplum.pxf.automation.datapreparer.hbase.HBaseDataPreparer;
 import org.greenplum.pxf.automation.datapreparer.hbase.HBaseLongQualifierDataPreparer;
 import org.greenplum.pxf.automation.features.BaseFeature;
@@ -19,6 +21,7 @@ import org.testng.annotations.Test;
 
 import java.io.File;
 
+@WorksWithFDW
 @Feature("PXF HBase connector")
 public class HBaseTest extends BaseFeature {
 
@@ -282,7 +285,14 @@ public class HBaseTest extends BaseFeature {
      */
     @Test(groups = { "hbase", "features", "gpdb" })
     public void doubleFilter() throws Exception {
-
+        if (FDWUtils.useFDW) {
+            // pgjdbc sets extra_float_digits=3 on every connection. pxf_fdw serializes pushed-down filters at plan time
+            // on the QD inside this JDBC session, so float8 constants are printed in the long form
+            // (e.g. 91.9200000000000017). External tables serialize the same filter at executor
+            // start on the segments, where the GUC stays at its default 0 (shortest form 91.92).
+            // Restore the framework's database-level default so the filter string matches.
+            gpdb.runQuery("SET extra_float_digits = 0");
+        }
         String whereClause = " WHERE \"cf1:q5\" > 91.92 AND \"cf1:q6\" <= 99999999.99";
         String filterString = "a5c701s5d91.92o2a6c701s11d99999999.99o3l0";
         verifyFilterResults(hbaseTable, exTable, whereClause, filterString,
@@ -684,14 +694,8 @@ public class HBaseTest extends BaseFeature {
     private void createAndQueryPxfGpdbFilterTable(HBaseTable hbaseTable, String[] fields,
             String whereClause, String expectedFilter) throws Exception {
 
-        ReadableExternalTable externalTableFilterPrinter = new ReadableExternalTable(
-                "hbase_pxf_print_filter", fields, hbaseTable.getName(), "CUSTOM");
-        externalTableFilterPrinter.setFragmenter("org.greenplum.pxf.plugins.hbase.HBaseDataFragmenter");
-        externalTableFilterPrinter.setAccessor(testPackage + "FilterPrinterAccessor");
-        externalTableFilterPrinter.setResolver("org.greenplum.pxf.plugins.hbase.HBaseResolver");
-        externalTableFilterPrinter.setFormatter("pxfwritable_import");
-        externalTableFilterPrinter.setHost(pxfHost);
-        externalTableFilterPrinter.setPort(pxfPort);
+        ReadableExternalTable externalTableFilterPrinter = newFilterTable(
+                "hbase_pxf_print_filter", fields, hbaseTable, "FilterPrinterAccessor");
         gpdb.createTableAndVerify(externalTableFilterPrinter);
 
         try {
@@ -721,16 +725,27 @@ public class HBaseTest extends BaseFeature {
     @Step("Creates PXF HBase table using HBaseAccessorWithFilter")
     private void createPxfHBaseFilterTable(String filter, HBaseTable hbaseTable, String[] fields) throws Exception {
 
-        ReadableExternalTable externalTableHBaseWithFilter = new ReadableExternalTable(
-                "hbase_pxf_with_filter", fields, hbaseTable.getName(), "CUSTOM");
-        externalTableHBaseWithFilter.setFragmenter("org.greenplum.pxf.plugins.hbase.HBaseDataFragmenter");
-        externalTableHBaseWithFilter.setAccessor(testPackage + "HBaseAccessorWithFilter");
-        externalTableHBaseWithFilter.setResolver("org.greenplum.pxf.plugins.hbase.HBaseResolver");
-        externalTableHBaseWithFilter.setFormatter("pxfwritable_import");
+        ReadableExternalTable externalTableHBaseWithFilter = newFilterTable(
+                "hbase_pxf_with_filter", fields, hbaseTable, "HBaseAccessorWithFilter");
         externalTableHBaseWithFilter.setUserParameters(new String[] { "TEST-HBASE-FILTER=" + filter });
-        externalTableHBaseWithFilter.setHost(pxfHost);
-        externalTableHBaseWithFilter.setPort(pxfPort);
         gpdb.createTableAndVerify(externalTableHBaseWithFilter);
+    }
+
+    private ReadableExternalTable newFilterTable(String name, String[] fields, HBaseTable hbaseTable,
+                                                 String accessor) {
+        // The standard HBase profile already defines an accessor and cannot be overridden.
+        ReadableExternalTable table = FDWUtils.useFDW
+                ? TableFactory.getPxfReadableTestCSVTable(name, fields, hbaseTable.getName(), ",")
+                : new ReadableExternalTable(name, fields, hbaseTable.getName(), "CUSTOM");
+        table.setFragmenter("org.greenplum.pxf.plugins.hbase.HBaseDataFragmenter");
+        table.setAccessor(testPackage + accessor);
+        table.setResolver("org.greenplum.pxf.plugins.hbase.HBaseResolver");
+        if (!FDWUtils.useFDW) {
+            table.setFormatter("pxfwritable_import");
+        }
+        table.setHost(pxfHost);
+        table.setPort(pxfPort);
+        return table;
     }
 
     /**

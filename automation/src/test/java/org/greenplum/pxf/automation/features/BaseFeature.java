@@ -21,25 +21,18 @@ public abstract class BaseFeature extends BaseFunctionality {
 
     @Step("Attempt insert")
     public void attemptInsert(ThrowingConsumer operation, String path, Integer retryCount) throws Exception {
-        boolean success = false;
         for (int i = retryCount; i > 0; i--) {
-            if (success) {
-                break;
-            }
             try {
                 operation.accept();
-                success = true;
+                return;
             } catch (PSQLException e) {
-                if (retryCount == 0) {
-                    // if we're on the last retry, throw the error we got
+                if (i == 1 || !e.getMessage().contains("Operation could not be completed within the specified time")) {
                     throw e;
-                } else if (e.getMessage().contains("Operation could not be completed within the specified time")) {
-                    ReportUtils.startLevel(null, getClass(), String.format("Operation timed out, trying again. Retries left: %d : '%s'", i, e.getMessage()));
-
-
-                    // operation timed out in the middle and not all the data was added, delete all the files and try again
-                    hdfs.removeDirectory(path);
                 }
+                ReportUtils.startLevel(null, getClass(), String.format("Operation timed out, trying again. Retries left: %d : '%s'", i - 1, e.getMessage()));
+
+                // operation timed out in the middle and not all the data was added, delete all the files and try again
+                hdfs.removeDirectory(path);
             }
         }
     }

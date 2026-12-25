@@ -1,11 +1,12 @@
 package org.greenplum.pxf.automation.features.general;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.components.gpdb.Gpdb;
 import org.greenplum.pxf.automation.features.BaseFeature;
 import org.greenplum.pxf.automation.structures.tables.pxf.ReadableExternalTable;
-import org.greenplum.pxf.automation.structures.tables.pxf.WritableExternalTable;
+import org.greenplum.pxf.automation.structures.tables.utils.TableFactory;
 import org.greenplum.pxf.automation.utils.system.FDWUtils;
 import org.greenplum.pxf.automation.utils.system.ProtocolEnum;
 import org.greenplum.pxf.automation.utils.system.ProtocolUtils;
@@ -15,6 +16,7 @@ import java.util.List;
 
 import static java.lang.Thread.sleep;
 
+@WorksWithFDW
 @Feature("Non-UTF8 database encodings")
 public class DatabaseEncodingTest extends BaseFeature {
 
@@ -61,7 +63,7 @@ public class DatabaseEncodingTest extends BaseFeature {
 
         String filename = "write_read_utf8";
         prepareWritableExternalTable(gpdb, "db_encoding_write_utf8", hdfsPath + filename);
-        gpdb.runQuery("INSERT INTO " + exTable.getName() + " VALUES (" + FIRST_ROW + "), (" + SECOND_ROW + ")");
+        insertRows(gpdb);
         waitForFiles(filename);
         prepareReadableExternalTable(gpdb, "db_encoding_read_utf8", hdfsPath + filename);
 
@@ -76,7 +78,7 @@ public class DatabaseEncodingTest extends BaseFeature {
 
         String filename = "write_read_other_encoding";
         prepareWritableExternalTable(nonUtf8Gpdb, "db_encoding_write_other", hdfsPath + filename);
-        nonUtf8Gpdb.runQuery("INSERT INTO " + exTable.getName() + " VALUES (" + FIRST_ROW + "), (" + SECOND_ROW + ")");
+        insertRows(nonUtf8Gpdb);
         waitForFiles(filename);
         prepareReadableExternalTable(nonUtf8Gpdb, "db_encoding_read_other", hdfsPath + filename);
 
@@ -92,7 +94,7 @@ public class DatabaseEncodingTest extends BaseFeature {
 
         String filename = "write_utf8_read_other_encoding";
         prepareWritableExternalTable(gpdb, "db_encoding_write_utf8", hdfsPath + filename);
-        gpdb.runQuery("INSERT INTO " + exTable.getName() + " VALUES (" + FIRST_ROW + "), (" + SECOND_ROW + ")");
+        insertRows(gpdb);
         waitForFiles(filename);
         prepareReadableExternalTable(nonUtf8Gpdb, "db_encoding_read_other", hdfsPath + filename);
 
@@ -104,30 +106,39 @@ public class DatabaseEncodingTest extends BaseFeature {
 
         String filename = "write_other_encoding_read_utf8";
         prepareWritableExternalTable(nonUtf8Gpdb, "db_encoding_write_other", hdfsPath + filename);
-        nonUtf8Gpdb.runQuery("INSERT INTO " + exTable.getName() + " VALUES (" + FIRST_ROW + "), (" + SECOND_ROW + ")");
+        insertRows(nonUtf8Gpdb);
         waitForFiles(filename);
         prepareReadableExternalTable(gpdb, "db_encoding_read_utf8", hdfsPath + filename);
 
         runSqlTest("features/general/databaseEncoding/readUTF8");
     }
 
+    private void insertRows(Gpdb database) throws Exception {
+        String query = "INSERT INTO " + exTable.getName() + " VALUES (" + FIRST_ROW + "), (" + SECOND_ROW + ")";
+        if (FDWUtils.useFDW) {
+            database.runQueryWithExpectedWarning(query, ".* --- cannot analyze this foreign table", true, true);
+        } else {
+            database.runQuery(query);
+        }
+    }
+
     @Step("Prepare readable external table")
     private void prepareReadableExternalTable(Gpdb database, String name, String path) throws Exception {
-        exTable = new ReadableExternalTable(name, PARQUET_TYPES_COLUMNS,
-                protocol.getExternalTablePath(hdfs.getBasePath(), path), "custom");
-        exTable.setFormatter("pxfwritable_import");
-        exTable.setProfile(protocol.value() + ":parquet");
+        exTable = TableFactory.getPxfReadableCustomTable(name, PARQUET_TYPES_COLUMNS,
+                protocol.getExternalTablePath(hdfs.getBasePath(), path), "parquet");
         exTable.setEncoding("UTF8");
         createTable(database, exTable);
     }
 
     @Step("Prepare writable external table")
     private void prepareWritableExternalTable(Gpdb database, String name, String path) throws Exception {
-        exTable = new WritableExternalTable(name, PARQUET_TYPES_COLUMNS,
-                protocol.getExternalTablePath(hdfs.getBasePath(), path), "custom");
-        exTable.setFormatter("pxfwritable_export");
+        exTable = TableFactory.getPxfWritableCustomTable(name, PARQUET_TYPES_COLUMNS,
+                protocol.getExternalTablePath(hdfs.getBasePath(), path));
         exTable.setProfile(protocol.value() + ":parquet");
-        exTable.setEncoding("UTF8");
+        // PXF decodes FDW writes using the database encoding; Parquet encodes strings as UTF-8 itself.
+        if (!FDWUtils.useFDW) {
+            exTable.setEncoding("UTF8");
+        }
         createTable(database, exTable);
     }
 

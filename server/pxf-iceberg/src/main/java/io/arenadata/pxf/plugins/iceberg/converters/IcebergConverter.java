@@ -11,5 +11,9 @@ public interface IcebergConverter<V> {
 
     V convertFromGreengageToIceberg(Object input);
 
+    default Object convertFromGreengageForPushdown(Object input) {
+        return convertFromGreengageToIceberg(input);
+    }
+
     Object convertFromIcebergToGreengage(Object input);
 }
