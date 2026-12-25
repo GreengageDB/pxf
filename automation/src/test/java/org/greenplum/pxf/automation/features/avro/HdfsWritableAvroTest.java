@@ -1,6 +1,5 @@
 package org.greenplum.pxf.automation.features.avro;
 
-import annotations.FailsWithFDW;
 import annotations.WorksWithFDW;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -267,7 +266,6 @@ public class HdfsWritableAvroTest extends BaseWritableFeature {
         runSqlTest("features/hdfs/writable/avro/complex_user_provided_schema_on_classpath");
     }
 
-    @FailsWithFDW
     @Test(groups = {"features", "gpdb", "hcfs", "security"})
     public void userProvidedSchemaFileGPDBArraysAsAvroArraysWithNulls() throws Exception {
         tableNamePrefix = "writable_avro_array_user_schema_w_nulls";
@@ -485,21 +483,18 @@ public class HdfsWritableAvroTest extends BaseWritableFeature {
         return typeInt.get("int").asInt();
     }
 
-    private void addJsonNodesToMap(Map<Integer, JsonNode> map, String filePath) {
+    private void addJsonNodesToMap(Map<Integer, JsonNode> map, String filePath) throws IOException {
         ObjectMapper mapper = new ObjectMapper();
-        BufferedReader reader;
-        String line;
-        try {
-            reader = new BufferedReader(new FileReader(filePath));
-            line = reader.readLine();
-            while (line != null) {
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+            String line;
+            while ((line = reader.readLine()) != null) {
+                // DataFileReadTool emits a newline for a segment with no records.
+                if (line.trim().isEmpty()) {
+                    continue;
+                }
                 JsonNode node = mapper.readTree(line);
                 map.put(getIntegerFromJsonNode(node), node);
-                line = reader.readLine();
             }
-            reader.close();
-        } catch (IOException e) {
-            e.printStackTrace();
         }
     }
 

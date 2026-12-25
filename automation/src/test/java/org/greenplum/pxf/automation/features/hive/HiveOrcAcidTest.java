@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.hive;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import org.greenplum.pxf.automation.structures.tables.hive.HiveTable;
@@ -9,6 +10,7 @@ import org.testng.annotations.Test;
 import java.util.Arrays;
 import java.util.List;
 
+@WorksWithFDW
 @Feature("Hive ORC ACID")
 public class HiveOrcAcidTest extends HiveBaseTest {
 

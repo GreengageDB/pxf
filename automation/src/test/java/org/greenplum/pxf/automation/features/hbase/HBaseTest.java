@@ -1,6 +1,5 @@
 package org.greenplum.pxf.automation.features.hbase;
 
-import annotations.FailsWithFDW;
 import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
@@ -284,10 +283,16 @@ public class HBaseTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = { "hbase", "features", "gpdb" })
     public void doubleFilter() throws Exception {
-
+        if (FDWUtils.useFDW) {
+            // pgjdbc sets extra_float_digits=3 on every connection. pxf_fdw serializes pushed-down filters at plan time
+            // on the QD inside this JDBC session, so float8 constants are printed in the long form
+            // (e.g. 91.9200000000000017). External tables serialize the same filter at executor
+            // start on the segments, where the GUC stays at its default 0 (shortest form 91.92).
+            // Restore the framework's database-level default so the filter string matches.
+            gpdb.runQuery("SET extra_float_digits = 0");
+        }
         String whereClause = " WHERE \"cf1:q5\" > 91.92 AND \"cf1:q6\" <= 99999999.99";
         String filterString = "a5c701s5d91.92o2a6c701s11d99999999.99o3l0";
         verifyFilterResults(hbaseTable, exTable, whereClause, filterString,
@@ -351,7 +356,6 @@ public class HBaseTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = { "hbase", "features", "gpdb" })
     public void differentColumnNames() throws Exception {
 
@@ -371,7 +375,6 @@ public class HBaseTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = { "hbase", "features", "gpdb" })
     public void disableLookupTable() throws Exception {
 
@@ -391,7 +394,6 @@ public class HBaseTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = { "hbase", "features", "gpdb" })
     public void noLookupTable() throws Exception {
 
@@ -411,7 +413,6 @@ public class HBaseTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = { "hbase", "features", "gpdb" })
     public void removeColumnFromLookupTable() throws Exception {
 
@@ -453,7 +454,6 @@ public class HBaseTest extends BaseFeature {
      *
      * @throws Exception if test fails to run
      */
-    @FailsWithFDW
     @Test(groups = { "hbase", "features", "gpdb" })
     public void notExistingHBaseTable() throws Exception {
 

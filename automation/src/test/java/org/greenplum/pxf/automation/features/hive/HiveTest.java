@@ -1,5 +1,6 @@
 package org.greenplum.pxf.automation.features.hive;
 
+import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
 import jsystem.framework.system.SystemManagerImpl;
@@ -167,6 +168,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "sanity", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void sanity() throws Exception {
 
         createExternalTable(PXF_HIVE_SMALL_DATA_TABLE, PXF_HIVE_SMALLDATA_COLS, hiveSmallDataTable);
@@ -176,6 +178,7 @@ public class HiveTest extends HiveBaseTest {
     }
 
     @Test(groups = {"features", "security"})
+    @WorksWithFDW
     public void testSecureServerAndNonSecuredServer() throws Exception {
         if (hdfsNonSecure == null) return;
 
@@ -194,6 +197,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePrimitiveTypes() throws Exception {
 
         createExternalTable(GPDB_HIVE_TYPES_TABLE,
@@ -243,6 +247,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void readHiveTableAfterColumnsAddedToTable() throws Exception {
 
         prepareParquetForAlterData();
@@ -283,6 +288,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void storeAsOrc() throws Exception {
 
         prepareOrcData();
@@ -315,6 +321,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void storeAsSequenceFile() throws Exception {
 
         prepareSequenceData();
@@ -331,6 +338,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void storeAsParquet() throws Exception {
 
         prepareParquetData();
@@ -347,6 +355,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void storeAsHiveOpenCsv() throws Exception {
 
         prepareOpenCsvData();
@@ -362,6 +371,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void storeAsAvro() throws Exception {
 
         prepareAvroData();
@@ -413,6 +423,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePartitionedTable() throws Exception {
 
         preparePartitionedData();
@@ -430,6 +441,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hiveStoredAsParquetWithTimestamps() throws Exception {
 
         HiveTable parquetTimestampTable = new HiveTable(HIVE_PARQUET_TIMESTAMP_TABLE, PARQUET_TIMESTAMP_COLS);
@@ -449,6 +461,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePartitionedPPDTable() throws Exception {
 
         HiveExternalTable hivePartitionedPPDTable = TableFactory.getHiveByRowCommaExternalTable(HIVE_PARTITIONED_PPD_TABLE, HIVE_SMALLDATA_PPD_COLS);
@@ -569,6 +582,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hiveCollectionTypes() throws Exception {
 
         prepareHiveCollection();
@@ -640,6 +654,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void noDataFilePresentForHive() throws Exception {
         /*
          * In this test case , we want a hive table which is not pointed to any data file or not having
@@ -768,6 +783,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void partitionsAllTypes() throws Exception {
 
         prepareManyPartitionedData();
@@ -829,6 +845,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = "load")
+    @WorksWithFDW
     public void thirtyKPartitions() throws Exception {
 
         HiveTable hiveTable = new HiveTable(HIVE_MANY_PARTITIONS, new String[]{"i INT"});
@@ -882,6 +899,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"features", "hcatalog"})
+    @WorksWithFDW
     public void hcatalogInTransaction() throws Exception {
 
         // start transaction, query tables, stop transaction. then query different tables in the same session.
@@ -896,6 +914,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePartitionedClusteredTable() throws Exception {
 
         preparePartitionedClusteredData();
@@ -912,6 +931,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePartitionedClusteredSortedTable() throws Exception {
 
         preparePartitionedClusteredSortedData();
@@ -929,6 +949,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePartitionedSkewedTable() throws Exception {
 
         prepareSkewedData();
@@ -945,6 +966,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hivePartitionedSkewedStoredAsDirsTable() throws Exception {
 
         prepareSkewedStoredAsDirsData();
@@ -1040,6 +1062,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "hcatalog", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hiveHeterogenTableOptimizedProfile() throws Exception {
 
         // Create Hive table with partitions, when each partition has different data
@@ -1096,6 +1119,7 @@ public class HiveTest extends HiveBaseTest {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"hive", "features", "gpdb", "security"})
+    @WorksWithFDW
     public void hiveTablePartitionedWithParquetColumnMismatch() throws Exception {
         // create the source table with the superset of all columns and data for all partitions
         prepareParquetMismatchSourceTable();

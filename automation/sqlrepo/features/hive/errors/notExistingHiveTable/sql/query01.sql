@@ -10,5 +10,8 @@
 -- m/DETAIL/
 -- s/DETAIL/CONTEXT/
 --
+-- m/(CONTEXT:  External table pxf_none_hive_table), file no_such_hive_table/
+-- s/(CONTEXT:  External table pxf_none_hive_table), file no_such_hive_table/$1/
+--
 -- end_matchsubs
 SELECT *  FROM pxf_none_hive_table;

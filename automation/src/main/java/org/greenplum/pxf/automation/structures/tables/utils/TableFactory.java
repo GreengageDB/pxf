@@ -40,8 +40,8 @@ public abstract class TableFactory {
         ReadableExternalTable exTable = getReadableExternalOrForeignTable(name,
                 fields, hiveTable.getName(), "CUSTOM");
 
-        if (useProfile) {
-            exTable.setProfile("hive");
+        if (useProfile || FDWUtils.useFDW) {
+            exTable.setProfile(EnumPxfDefaultProfiles.Hive.toString());
         } else {
             exTable.setFragmenter("org.greenplum.pxf.plugins.hive.HiveDataFragmenter");
             exTable.setAccessor("org.greenplum.pxf.plugins.hive.HiveAccessor");
@@ -71,7 +71,7 @@ public abstract class TableFactory {
         ReadableExternalTable exTable = getReadableExternalOrForeignTable(name,
                 fields, hiveTable.getName(), "TEXT");
 
-        if (useProfile) {
+        if (useProfile || FDWUtils.useFDW) {
             exTable.setProfile(EnumPxfDefaultProfiles.HiveRC.toString());
         } else {
             exTable.setFragmenter("org.greenplum.pxf.plugins.hive.HiveInputFormatFragmenter");
@@ -159,7 +159,7 @@ public abstract class TableFactory {
                                                                     boolean useProfile) {
         ReadableExternalTable exTable = getReadableExternalOrForeignTable(name,
                 fields, hiveTable.getName(), "TEXT");
-        if (useProfile) {
+        if (useProfile || FDWUtils.useFDW) {
             exTable.setProfile(EnumPxfDefaultProfiles.HiveText.toString());
         } else {
             exTable.setFragmenter("org.greenplum.pxf.plugins.hive.HiveInputFormatFragmenter");
