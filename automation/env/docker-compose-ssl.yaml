@@ -163,7 +163,7 @@ services:
 
   hadoop:
     profiles: [all,smoke]
-    image: "greengagedb/pxf-hadoop:3.3.6"
+    image: "greengagedb/pxf-hadoop:3.4.3"
     restart: unless-stopped
     container_name: hadoop
     environment:

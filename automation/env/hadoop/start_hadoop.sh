@@ -164,7 +164,8 @@ fi
 echo "-------------------------------"
 echo "Put Tez library tarball on HDFS"
 echo "-------------------------------"
-hdfs dfs -mkdir /tez && hdfs dfs -put $TEZ_HOME/share/tez.tar.gz /tez/tez-0.10.3.tar.gz
+hdfs dfsadmin -safemode wait > /dev/null
+hdfs dfs -mkdir -p /tez && hdfs dfs -put -f $TEZ_HOME/share/tez.tar.gz /tez/tez-0.10.5.tar.gz
 
 echo "----------------------------"
 echo "Start Hive metastore service"
@@ -175,7 +176,7 @@ wait_for_it hadoop:9083
 echo "----------------------------"
 echo "         Start Hive"
 echo "----------------------------"
-hdfs dfs -mkdir       /tmp
+hdfs dfs -mkdir -p    /tmp
 hdfs dfs -mkdir -p    /user/hive/warehouse
 hdfs dfs -chmod g+w   /tmp
 hdfs dfs -chmod g+w   /user/hive/warehouse
