@@ -6,15 +6,16 @@ import org.greenplum.pxf.automation.components.common.BaseSystemObject;
 import org.greenplum.pxf.automation.utils.jsystem.report.ReportUtils;
 import software.amazon.awssdk.auth.credentials.StaticCredentialsProvider;
 import software.amazon.awssdk.auth.credentials.AwsBasicCredentials;
+import software.amazon.awssdk.core.checksums.RequestChecksumCalculation;
+import software.amazon.awssdk.core.checksums.ResponseChecksumValidation;
 import software.amazon.awssdk.regions.Region;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.*;
-import software.amazon.awssdk.services.s3.paginators.ListObjectsV2Iterable;
 
 import java.net.URI;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 /**
  * Minio System Object
@@ -51,6 +52,8 @@ public class Minio extends BaseSystemObject {
                 .region(Region.US_WEST_1)
                 .credentialsProvider(StaticCredentialsProvider.create(AwsBasicCredentials.create(accessKeyId, secretKey)))
                 .forcePathStyle(true)
+                .requestChecksumCalculation(RequestChecksumCalculation.WHEN_REQUIRED)
+                .responseChecksumValidation(ResponseChecksumValidation.WHEN_REQUIRED)
                 .build();
     }
 
@@ -90,20 +93,16 @@ public class Minio extends BaseSystemObject {
                 ListObjectsV2Request listRequest = ListObjectsV2Request.builder()
                         .bucket(bucketName)
                         .build();
-                ListObjectsV2Iterable paginatedListResponse = s3Client.listObjectsV2Paginator(listRequest);
-
-                for (ListObjectsV2Response listResponse : paginatedListResponse) {
-                    List<ObjectIdentifier> objects = listResponse.contents().stream()
-                            .map(s3Object -> ObjectIdentifier.builder().key(s3Object.key()).build())
-                            .collect(Collectors.toList());
-                    if (objects.isEmpty()) {
-                        break;
-                    }
-                    DeleteObjectsRequest deleteRequest = DeleteObjectsRequest.builder()
+                List<String> keys = new ArrayList<>();
+                for (ListObjectsV2Response listResponse : s3Client.listObjectsV2Paginator(listRequest)) {
+                    listResponse.contents().forEach(s3Object -> keys.add(s3Object.key()));
+                }
+                for (String key : keys) {
+                    DeleteObjectRequest deleteObjectRequest = DeleteObjectRequest.builder()
                             .bucket(bucketName)
-                            .delete(Delete.builder().objects(objects).build())
+                            .key(key)
                             .build();
-                    s3Client.deleteObjects(deleteRequest);
+                    s3Client.deleteObject(deleteObjectRequest);
                 }
                 deleteBucket(bucketName);
             } catch (Exception e) {

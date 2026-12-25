@@ -1,13 +1,13 @@
-FROM openjdk:8
+FROM eclipse-temurin:21-jdk-jammy
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       net-tools curl wget netcat procps gnupg libsnappy-dev && rm -rf /var/lib/apt/lists/*
 
-ENV HADOOP_VERSION=${HADOOP_VERSION:-3.3.6}
-ENV HIVE_VERSION=${HIVE_VERSION:-4.0.0}
-ENV HBASE_VERSION=${HBASE_VERSION:-2.5.10}
-ENV TEZ_VERSION=${TEZ_VERSION:-0.10.3}
-ENV ZOOKEEPER_VERSION=${ZOOKEEPER_VERSION:-3.9.4}
+ENV HADOOP_VERSION=${HADOOP_VERSION:-3.4.3}
+ENV HIVE_VERSION=${HIVE_VERSION:-4.2.1}
+ENV HBASE_VERSION=${HBASE_VERSION:-2.6.5}
+ENV TEZ_VERSION=${TEZ_VERSION:-0.10.5}
+ENV ZOOKEEPER_VERSION=${ZOOKEEPER_VERSION:-3.9.5}
 
 ENV HADOOP_URL  https://archive.apache.org/dist/hadoop/core/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
 ENV HIVE_URL https://archive.apache.org/dist/hive/hive-$HIVE_VERSION/apache-hive-$HIVE_VERSION-bin.tar.gz

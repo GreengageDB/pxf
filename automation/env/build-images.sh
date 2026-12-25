@@ -14,12 +14,12 @@ pushd $SCRIPT_DIR/../../server
 popd
 
 # Uncomment this section if image is not available in the docker registry
-# echo "===================================="
-# echo "      Build Hadoop 3.3.6 image      "
-# echo "===================================="
-#pushd $SCRIPT_DIR/hadoop
-#docker build -f Dockerfile -t pxf-hadoop:3.3.6 .
-#popd
+echo "===================================="
+echo "      Build Hadoop 3.4.3 image      "
+echo "===================================="
+pushd $SCRIPT_DIR/hadoop
+docker build -f Dockerfile -t greengagedb/pxf-hadoop:3.4.3 .
+popd
 
 # #echo "===================================="
 # #echo "      Build Vault image      "
