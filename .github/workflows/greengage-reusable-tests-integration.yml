@@ -63,6 +63,16 @@ jobs:
 
       - uses: actions/checkout@v6
 
+#        For testing purpose only. Remove once hadoop 3.4.3 image is published
+      - name: Build greengagedb/pxf-hadoop:3.4.3 image
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          push: false
+          file: automation/env/hadoop/Dockerfile
+          tags: greengagedb/pxf-hadoop:3.4.3
+          build-args: GGDB_IMAGE=${{ env.GGDB_IMAGE }}
+
       - name: Build ${{ env.IT_IMAGE }}:${{ env.IT_TAG }} image
         uses: docker/build-push-action@v7
         with:
