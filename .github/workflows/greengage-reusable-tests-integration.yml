@@ -67,7 +67,7 @@ jobs:
       - name: Build greengagedb/pxf-hadoop:3.4.3 image
         uses: docker/build-push-action@v7
         with:
-          context: .
+          context: automation/env/hadoop
           push: false
           file: automation/env/hadoop/Dockerfile
           tags: greengagedb/pxf-hadoop:3.4.3
