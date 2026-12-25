@@ -1,6 +1,5 @@
 package org.greenplum.pxf.automation.features.writable;
 
-import annotations.FailsWithFDW;
 import annotations.WorksWithFDW;
 import io.qameta.allure.Feature;
 import io.qameta.allure.Step;
@@ -118,7 +117,6 @@ public class HdfsWritableSequenceTest extends BaseWritableFeature {
      */
     @Test(groups = {"features", "gpdb", "hcfs", "security"})
     @Ignore("flaky ssh connection")
-    @FailsWithFDW //Can not set [B field org.greenplum.pxf.automation.dataschema.CustomWritable.bts to java.nio.HeapByteBuffer
     public void writeAndRead() throws Exception {
 
         String[] codecs = {null,
@@ -246,7 +244,6 @@ public class HdfsWritableSequenceTest extends BaseWritableFeature {
      * @throws Exception if test fails to run
      */
     @Test(groups = {"features", "gpdb", "hcfs", "security"})
-    @FailsWithFDW //Can not set [B field org.greenplum.pxf.automation.dataschema.CustomWritable.bts to java.nio.HeapByteBuffer
     public void recordkeyTextType() throws Exception {
 
         String[] fields = new String[customWritableFields.length + 1];
