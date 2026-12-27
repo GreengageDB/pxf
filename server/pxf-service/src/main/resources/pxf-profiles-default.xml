@@ -1059,22 +1059,22 @@ under the License.
     <profile>
         <name>hdfs:AvroSequenceFile</name>
         <description>
-            Read an Avro format stored in sequence file, with separated schema file
+            Read and write Avro records stored in sequence file
         </description>
         <plugins>
             <fragmenter>org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter</fragmenter>
-            <accessor>org.greenplum.pxf.plugins.hdfs.SequenceFileAccessor</accessor>
+            <accessor>org.greenplum.pxf.plugins.hdfs.AvroSequenceFileAccessor</accessor>
             <resolver>org.greenplum.pxf.plugins.hdfs.AvroResolver</resolver>
         </plugins>
     </profile>
     <profile>
         <name>s3:AvroSequenceFile</name>
         <description>
-            Read an Avro format stored in sequence file, with separated schema file from S3
+            Read and write Avro records stored in sequence file from S3
         </description>
         <plugins>
             <fragmenter>org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter</fragmenter>
-            <accessor>org.greenplum.pxf.plugins.hdfs.SequenceFileAccessor</accessor>
+            <accessor>org.greenplum.pxf.plugins.hdfs.AvroSequenceFileAccessor</accessor>
             <resolver>org.greenplum.pxf.plugins.hdfs.AvroResolver</resolver>
         </plugins>
         <protocol>s3a</protocol>
@@ -1086,12 +1086,12 @@ under the License.
     <profile>
         <name>adl:AvroSequenceFile</name>
         <description>
-            Read an Avro format stored in sequence file, with separated schema file from Azure Data
+            Read and write Avro records stored in sequence file from Azure Data
             Lake
         </description>
         <plugins>
             <fragmenter>org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter</fragmenter>
-            <accessor>org.greenplum.pxf.plugins.hdfs.SequenceFileAccessor</accessor>
+            <accessor>org.greenplum.pxf.plugins.hdfs.AvroSequenceFileAccessor</accessor>
             <resolver>org.greenplum.pxf.plugins.hdfs.AvroResolver</resolver>
         </plugins>
         <protocol>adl</protocol>
@@ -1099,12 +1099,12 @@ under the License.
     <profile>
         <name>wasbs:AvroSequenceFile</name>
         <description>
-            Read an Avro format stored in sequence file, with separated schema file from Azure Blob
+            Read and write Avro records stored in sequence file from Azure Blob
             Storage
         </description>
         <plugins>
             <fragmenter>org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter</fragmenter>
-            <accessor>org.greenplum.pxf.plugins.hdfs.SequenceFileAccessor</accessor>
+            <accessor>org.greenplum.pxf.plugins.hdfs.AvroSequenceFileAccessor</accessor>
             <resolver>org.greenplum.pxf.plugins.hdfs.AvroResolver</resolver>
         </plugins>
         <protocol>wasbs</protocol>
@@ -1112,12 +1112,12 @@ under the License.
     <profile>
         <name>gs:AvroSequenceFile</name>
         <description>
-            Read an Avro format stored in sequence file, with separated schema file from Google
+            Read and write Avro records stored in sequence file from Google
             Cloud Storage
         </description>
         <plugins>
             <fragmenter>org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter</fragmenter>
-            <accessor>org.greenplum.pxf.plugins.hdfs.SequenceFileAccessor</accessor>
+            <accessor>org.greenplum.pxf.plugins.hdfs.AvroSequenceFileAccessor</accessor>
             <resolver>org.greenplum.pxf.plugins.hdfs.AvroResolver</resolver>
         </plugins>
         <protocol>gs</protocol>
