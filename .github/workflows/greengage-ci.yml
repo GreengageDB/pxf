@@ -32,14 +32,14 @@ env:
     ]
   MATRIX_TESTS: |
     [
-      { "test": "smoke" },
-      { "test": "gpdb" },
+      { "test": "smoke",   "hadoop": "3.4.3" },
+      { "test": "gpdb",    "hadoop": "3.3.6" },
       { "test": "jdbc" },
-      { "test": "smoke",   "fdw": "true" },
-      { "test": "gpdb",    "fdw": "true" },
+      { "test": "smoke",   "fdw": "true", "hadoop": "3.3.6" },
+      { "test": "gpdb",    "fdw": "true", "hadoop": "3.4.3" },
       { "test": "jdbc",    "fdw": "true" },
-      { "test": "smoke", "ssl": "true" },
-      { "test": "smoke", "fdw": "true", "ssl": "true" },
+      { "test": "smoke",   "ssl": "true", "hadoop": "3.3.6" },
+      { "test": "smoke",   "fdw": "true", "ssl": "true", "hadoop": "3.4.3" },
       { "test": "ggdbssl", "fdw": "true", "ssl": "true" }
     ]
 

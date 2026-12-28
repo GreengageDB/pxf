@@ -61,6 +61,22 @@ function configure() {
     done
 }
 
+# Derive version-specific settings from the installed Hadoop/Tez packages so
+# the script works with any pxf-hadoop image (Hadoop 3.4.3, 3.3.6, ...).
+if [ -z "$TEZ_VERSION" ]; then
+    TEZ_VERSION=$(basename "$(ls $TEZ_HOME/tez-api-*.jar 2>/dev/null | head -n 1)" .jar | sed 's/^tez-api-//')
+    export TEZ_VERSION
+fi
+if [ -z "$TEZ_VERSION" ]; then
+    echo "Cannot determine Tez version: $TEZ_HOME/tez-api-*.jar not found"
+    exit 2
+fi
+
+export TEZ_CONF_tez_lib_uris=${TEZ_CONF_tez_lib_uris:-hdfs://hadoop:8020/tez/tez-${TEZ_VERSION}.tar.gz}
+export MAPRED_CONF_yarn_app_mapreduce_am_env=${MAPRED_CONF_yarn_app_mapreduce_am_env:-HADOOP_MAPRED_HOME=${HADOOP_HOME}/}
+export MAPRED_CONF_mapreduce_map_env=${MAPRED_CONF_mapreduce_map_env:-HADOOP_MAPRED_HOME=${HADOOP_HOME}/}
+export MAPRED_CONF_mapreduce_reduce_env=${MAPRED_CONF_mapreduce_reduce_env:-HADOOP_MAPRED_HOME=${HADOOP_HOME}/}
+
 configure $HADOOP_CONF_DIR/core-site.xml core CORE_CONF
 configure $HADOOP_CONF_DIR/hdfs-site.xml hdfs HDFS_CONF
 configure $HADOOP_CONF_DIR/yarn-site.xml yarn YARN_CONF
@@ -165,7 +181,7 @@ echo "-------------------------------"
 echo "Put Tez library tarball on HDFS"
 echo "-------------------------------"
 hdfs dfsadmin -safemode wait > /dev/null
-hdfs dfs -mkdir -p /tez && hdfs dfs -put -f $TEZ_HOME/share/tez.tar.gz /tez/tez-0.10.5.tar.gz
+hdfs dfs -mkdir -p /tez && hdfs dfs -put -f $TEZ_HOME/share/tez.tar.gz /tez/tez-${TEZ_VERSION}.tar.gz
 
 echo "----------------------------"
 echo "Start Hive metastore service"
