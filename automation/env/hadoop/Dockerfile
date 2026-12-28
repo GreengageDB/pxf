@@ -1,19 +1,24 @@
-FROM eclipse-temurin:21-jdk-jammy
+ARG JDK_IMAGE=eclipse-temurin:21-jdk-jammy
+FROM $JDK_IMAGE
 
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
       net-tools curl wget netcat procps gnupg libsnappy-dev && rm -rf /var/lib/apt/lists/*
+ARG HADOOP_VERSION=3.4.3 \
+    HIVE_VERSION=4.2.1 \
+    HBASE_VERSION=2.6.5 \
+    TEZ_VERSION=0.10.5 \
+    ZOOKEEPER_VERSION=3.9.5    
+ENV HADOOP_VERSION=$HADOOP_VERSION \
+    HIVE_VERSION=$HIVE_VERSION \
+    HBASE_VERSION=$HBASE_VERSION \
+    TEZ_VERSION=$TEZ_VERSION \
+    ZOOKEEPER_VERSION=$ZOOKEEPER_VERSION
 
-ENV HADOOP_VERSION=${HADOOP_VERSION:-3.4.3}
-ENV HIVE_VERSION=${HIVE_VERSION:-4.2.1}
-ENV HBASE_VERSION=${HBASE_VERSION:-2.6.5}
-ENV TEZ_VERSION=${TEZ_VERSION:-0.10.5}
-ENV ZOOKEEPER_VERSION=${ZOOKEEPER_VERSION:-3.9.5}
-
-ENV HADOOP_URL  https://archive.apache.org/dist/hadoop/core/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
-ENV HIVE_URL https://archive.apache.org/dist/hive/hive-$HIVE_VERSION/apache-hive-$HIVE_VERSION-bin.tar.gz
-ENV HBASE_URL https://archive.apache.org/dist/hbase/$HBASE_VERSION/hbase-$HBASE_VERSION-hadoop3-bin.tar.gz
-ENV TEZ_URL https://archive.apache.org/dist/tez/$TEZ_VERSION/apache-tez-$TEZ_VERSION-bin.tar.gz
-ENV ZOOKEEPER_URL https://archive.apache.org/dist/zookeeper/zookeeper-$ZOOKEEPER_VERSION/apache-zookeeper-$ZOOKEEPER_VERSION-bin.tar.gz
+ENV HADOOP_URL=https://archive.apache.org/dist/hadoop/core/hadoop-$HADOOP_VERSION/hadoop-$HADOOP_VERSION.tar.gz
+ENV HIVE_URL=https://archive.apache.org/dist/hive/hive-$HIVE_VERSION/apache-hive-$HIVE_VERSION-bin.tar.gz
+ENV HBASE_URL=https://archive.apache.org/dist/hbase/$HBASE_VERSION/hbase-$HBASE_VERSION-hadoop3-bin.tar.gz
+ENV TEZ_URL=https://archive.apache.org/dist/tez/$TEZ_VERSION/apache-tez-$TEZ_VERSION-bin.tar.gz
+ENV ZOOKEEPER_URL=https://archive.apache.org/dist/zookeeper/zookeeper-$ZOOKEEPER_VERSION/apache-zookeeper-$ZOOKEEPER_VERSION-bin.tar.gz
 
 # Download Hadoop
 RUN set -x \
