@@ -166,7 +166,7 @@ public class SequenceFileAccessor extends HdfsSplittableDataAccessor {
             // create writer - do not allow overwriting existing file
             writer = SequenceFile.createWriter(fc, configuration, file, keyClass,
                     valueClass, compressionType, codec,
-                    new SequenceFile.Metadata(), EnumSet.of(CreateFlag.CREATE),
+                    getWriterMetadata(), EnumSet.of(CreateFlag.CREATE),
                     Options.CreateOpts.createParent());
         }
 
@@ -178,6 +178,10 @@ public class SequenceFileAccessor extends HdfsSplittableDataAccessor {
         }
 
         return true;
+    }
+
+    protected SequenceFile.Metadata getWriterMetadata() {
+        return new SequenceFile.Metadata();
     }
 
     @Override
