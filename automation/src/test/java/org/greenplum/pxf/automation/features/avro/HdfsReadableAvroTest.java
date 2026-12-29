@@ -526,6 +526,20 @@ public class HdfsReadableAvroTest extends BaseFeature {
         runSqlTest("features/hdfs/readable/avro/errors/no_schema_file");
     }
 
+    /**
+     * Try to read Avro in a sequence file that has no schema in its metadata, without a schema file.
+     *
+     * @throws Exception
+     */
+    @Test(groups = {"features", "gpdb", "hcfs", "security"})
+    public void avroInSequenceFileWithoutSchema() throws Exception {
+        prepareReadableTable("avro_in_seq_without_schema", AVRO_SEQUENCE_FILE_FIELDS, hdfsPath + avroInSequenceArraysFileName);
+        exTable.setProfile(ProtocolUtils.getProtocol().value() + ":AvroSequenceFile");
+        gpdb.createTableAndVerify(exTable);
+        // Verify results
+        runSqlTest("features/hdfs/readable/avro/errors/avro_in_sequence_without_schema");
+    }
+
     @Step("Create Avro files from schema and json files")
     private void prepareData() throws Exception {
 

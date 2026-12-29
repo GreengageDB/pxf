@@ -1,0 +1,16 @@
+-- @description query01 for PXF HDFS Writable AvroSequenceFile, bytea values of decreasing length
+
+-- start_matchsubs
+--
+-- # create a match/subs
+--
+-- end_matchsubs
+SET bytea_output=escape;
+SET
+SELECT id, payload, length(payload) FROM avro_seq_bytea_readable ORDER BY id;
+ id |  payload   | length
+----+------------+--------
+  1 | longstring |     10
+  2 | string     |      6
+  3 | str        |      3
+(3 rows)
