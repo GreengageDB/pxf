@@ -53,6 +53,28 @@ Not recommended for new use.
 
 ---
 
+## Supported Hadoop Versions
+
+The `hadoop` service image is selected by the `HADOOP_VERSION` environment
+variable (default `3.4.3`):
+
+| `HADOOP_VERSION` | Image                          | JDK | Hive  | HBase  | Tez    | ZooKeeper |
+|------------------|--------------------------------|-----|-------|--------|--------|-----------|
+| `3.4.3`          | `greengagedb/pxf-hadoop:3.4.3` | 21  | 4.2.1 | 2.6.5  | 0.10.5 | 3.9.5     |
+| `3.3.6`          | `greengagedb/pxf-hadoop:3.3.6` | 8   | 4.0.0 | 2.5.10 | 0.10.3 | 3.9.4     |
+
+To run a scenario against another version, set `HADOOP_VERSION` in the
+test section of `local_it.ini` or export it before calling `it.sh`/`compose.sh`:
+
+```bash
+HADOOP_VERSION=3.3.6 GROUP=smoke PROFILE=smoke bash it.sh
+```
+
+In CI the Hadoop version is set per test entry via the `hadoop` field of
+`MATRIX_TESTS` (default `3.4.3`), see `.github/workflows/README.md`.
+
+---
+
 ## Configuration-Based Test Management
 
 ### INI-Based Configuration System
@@ -200,14 +222,15 @@ cleanup for debugging.
 
 ### Environment Variables
 
-| Variable    | Description                                      |
-|-------------|--------------------------------------------------|
-| `GROUP`     | Test group (smoke, gpdb, jdbc, ggdbssl)         |
-| `USE_FDW`   | Enables FDW-based tests (any non-empty value)   |
-| `USE_SSL`   | Enables SSL tests (any non-empty value)         |
-| `PROFILE`   | Test profile (defaults to 'all')                |
-| `DEBUG`     | Enables verbose output and additional logs      |
-| `DEBUG_DIR` | Path for logs (default: `artifacts/docker_logs`)|
+| Variable         | Description                                              |
+|------------------|----------------------------------------------------------|
+| `GROUP`          | Test group (smoke, gpdb, jdbc, ggdbssl)                  |
+| `USE_FDW`        | Enables FDW-based tests (any non-empty value)            |
+| `USE_SSL`        | Enables SSL tests (any non-empty value)                  |
+| `PROFILE`        | Test profile (defaults to 'all')                         |
+| `HADOOP_VERSION` | Hadoop environment version (default: `3.4.3`, see above) |
+| `DEBUG`          | Enables verbose output and additional logs               |
+| `DEBUG_DIR`      | Path for logs (default: `artifacts/docker_logs`)         |
 
 ---
 

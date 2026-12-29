@@ -39,7 +39,7 @@ jobs:
       matrix:
         include: ${{ fromJson(inputs.tests) }}
 
-    name: ${{ matrix.test }}${{ matrix.fdw && ' FDW' || '' }}${{ matrix.ssl && ' SSL' || '' }} with ${{ inputs.release }}${{ inputs.tag && format(' {0}', inputs.tag) }} ggdb${{ inputs.version}} on ${{ inputs.target_os}} ${{ inputs.target_os_version }}
+    name: ${{ matrix.test }}${{ matrix.fdw && ' FDW' || '' }}${{ matrix.ssl && ' SSL' || '' }}${{ matrix.hadoop && format(' hadoop {0}', matrix.hadoop) || '' }} with ${{ inputs.release }}${{ inputs.tag && format(' {0}', inputs.tag) }} ggdb${{ inputs.version}} on ${{ inputs.target_os}} ${{ inputs.target_os_version }}
 
     runs-on: ubuntu-latest
     env:
@@ -50,6 +50,7 @@ jobs:
       GROUP:      ${{ matrix.test }}
       USE_FDW:    ${{ matrix.fdw }}
       USE_SSL:    ${{ matrix.ssl }}
+      HADOOP_VERSION: ${{ matrix.hadoop || '3.4.3' }}
       GGDB_IMAGE: ${{ inputs.release == 'devel' && 'ghcr.io/greengagedb/greengage' || 'greengagedb' }}/ggdb${{ inputs.version}}_${{ inputs.target_os}}${{ inputs.target_os_version != '22.04' && inputs.target_os_version || '' }}:${{ inputs.tag || 'latest' }}
       IT_IMAGE:   ggdb${{ inputs.version}}_${{ inputs.target_os}}${{ inputs.target_os_version }}_pxf_automation_${{ inputs.release }}
       IT_TAG:     it
@@ -82,6 +83,6 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: integration-ggdb${{ inputs.version}}_${{ inputs.target_os}}${{ inputs.target_os_version }}-${{ inputs.release }}${{ inputs.tag && format('-{0}' ,inputs.tag) }}-${{ matrix.test }}${{ matrix.fdw && '-fdw' || '' }}${{ matrix.ssl && '-ssl' || '' }}
+          name: integration-ggdb${{ inputs.version}}_${{ inputs.target_os}}${{ inputs.target_os_version }}-${{ inputs.release }}${{ inputs.tag && format('-{0}' ,inputs.tag) }}-${{ matrix.test }}${{ matrix.fdw && '-fdw' || '' }}${{ matrix.ssl && '-ssl' || '' }}${{ matrix.hadoop && format('-hadoop-{0}', matrix.hadoop) || '' }}
           path: automation/env/artifacts/
           retention-days: 7

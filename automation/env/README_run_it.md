@@ -53,9 +53,13 @@ docker compose exec mdw sudo -H -u gpadmin bash -l -c 'pushd $TEST_HOME && make 
 
 ### How to build Hadoop image for integration tests
 ```shell
-cd pxf/automation/env/hadoop/
-docker build -f Dockerfile -t pxf-hadoop:3.1.3 .
+cd automation/env/hadoop/
+docker build -f Dockerfile -t greengagedb/pxf-hadoop:3.4.3 .
 ```
+The Dockerfile defaults to the Hadoop 3.4.3 component stack
+(Hive 4.2.1, HBase 2.6.5, Tez 0.10.5, ZooKeeper 3.9.5, JDK 21).
+
+In order to build another version, specify corresponding component versions inline or pass them via --build-arg 
 
 ### Run PXF with SSL
 ```shell

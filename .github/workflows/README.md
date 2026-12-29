@@ -116,7 +116,7 @@ Builds a PXF automation image from `ci/Dockerfile.integration` and runs
 tests via `automation/env/it.sh`.
 
 Uploads artifacts as
-`integration-ggdb{version}_{target_os}{target_os_version}-{release}[-tag]-{test}[-fdw][-ssl]`,
+`integration-ggdb{version}_{target_os}{target_os_version}-{release}[-tag]-{test}[-fdw][-ssl][-hadoop-{version}]`,
 retained for 7 days.
 
 ---
@@ -149,6 +149,35 @@ The OS version suffix is omitted for `22.04` (the default), e.g.:
 
 - `greengagedb/ggdb6_ubuntu:latest`
 - `greengagedb/ggdb6_ubuntu24.04:latest`
+
+---
+
+## Test Matrix Format
+
+```json
+[
+  { "test": "smoke",   "fdw": "true", "ssl": "true", "hadoop": "3.4.3" },
+  { "test": "gpdb",    "hadoop": "3.3.6" },
+  { "test": "jdbc",    "fdw": "true" }
+]
+```
+
+| Field    | Required | Description                                                                |
+|----------|----------|----------------------------------------------------------------------------|
+| `test`   | yes      | Test group/profile: `smoke`, `gpdb`, `jdbc`, `ggdbssl`                     |
+| `fdw`    | no       | Set to `"true"` to run the FDW variant instead of external tables          |
+| `ssl`    | no       | Set to `"true"` to run against `docker-compose-ssl.yaml`                   |
+| `hadoop` | no       | Hadoop stack version (`greengagedb/pxf-hadoop:<version>`), default `3.4.3` |
+
+Each test entry is run once per `MATRIX_BUILDS` entry, so the `hadoop` version
+is automatically combined with every Greengage version and target OS.
+
+Set `hadoop` only for entries whose profile starts the `hadoop` service
+(`smoke` and `gpdb`, optionally with `fdw`/`ssl`); `jdbc` and `ggdbssl`
+profiles do not use Hadoop.
+
+To cover both Hadoop versions without increasing the number of CI jobs, the
+`hadoop` versions are assigned pairwise across test entries.
 
 ---
 
