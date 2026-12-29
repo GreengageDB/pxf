@@ -128,7 +128,7 @@ function setup_pxf_on_cluster() {
         <name>file:AvroSequenceFile</name>
         <plugins>
             <fragmenter>org.greenplum.pxf.plugins.hdfs.HdfsDataFragmenter</fragmenter>
-            <accessor>org.greenplum.pxf.plugins.hdfs.SequenceFileAccessor</accessor>
+            <accessor>org.greenplum.pxf.plugins.hdfs.AvroSequenceFileAccessor</accessor>
             <resolver>org.greenplum.pxf.plugins.hdfs.AvroResolver</resolver>
         </plugins>
     </profile>

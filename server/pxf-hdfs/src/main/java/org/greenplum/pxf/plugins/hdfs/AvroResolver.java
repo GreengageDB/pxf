@@ -120,7 +120,7 @@ public class AvroResolver extends BasePlugin implements Resolver {
      */
     @Override
     public List<OneField> getFields(OneRow row) throws Exception {
-        avroRecord = makeAvroRecord(row.getData(), avroRecord);
+        avroRecord = makeAvroRecord(row.getData());
         List<OneField> record = new LinkedList<>();
 
         int avroFieldsSize = fields.size();
@@ -189,18 +189,17 @@ public class AvroResolver extends BasePlugin implements Resolver {
      * {@code List<OneField>} record from the Avro record.
      *
      * @param obj         object holding an Avro record
-     * @param reuseRecord Avro record to be reused to create new record from obj
      * @return Avro record
      * @throws IOException if creating the Avro record from byte array failed
      */
-    GenericRecord makeAvroRecord(Object obj, GenericRecord reuseRecord)
+    GenericRecord makeAvroRecord(Object obj)
             throws IOException {
         if (obj instanceof GenericRecord) {
             return (GenericRecord) obj;
         } else {
             byte[] bytes = ((BytesWritable) obj).getBytes();
             decoder = DecoderFactory.get().binaryDecoder(bytes, decoder);
-            return reader.read(reuseRecord, decoder);
+            return reader.read(null, decoder);
         }
     }
 
