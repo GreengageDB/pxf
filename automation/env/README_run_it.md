@@ -53,7 +53,7 @@ docker compose exec mdw sudo -H -u gpadmin bash -l -c 'pushd $TEST_HOME && make 
 
 ### How to build Hadoop image for integration tests
 ```shell
-cd pxf/automation/env/hadoop/
+cd automation/env/hadoop/
 docker build -f Dockerfile -t greengagedb/pxf-hadoop:3.4.3 .
 ```
 The Dockerfile defaults to the Hadoop 3.4.3 component stack
